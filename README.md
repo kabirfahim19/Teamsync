@@ -11,7 +11,7 @@ Teamsync is a web application where a student team can plan, assign and track it
 
 **Status:** All 31 functional requirements and all 12 user stories are merged into `main`. The rest of Sprint 3 (until Nov 30) is for team testing, diagrams, slides and the user guide.
 
-![Kanban board](docs/screenshots/board.png)
+![Kanban board with the To Do, In Progress, Review and Done columns](docs/screenshots/board.png)
 
 ## Team
 
@@ -48,11 +48,11 @@ Teamsync is a web application where a student team can plan, assign and track it
 
 ## Screenshots
 
-The screenshots use sample data.
+The screenshots show the live demo with its sample team, Campus Cafe Order App (log in as `alex@demo.test`). The professor dashboard also lists our own project, Teamsync (SE Fall 2026).
 
-| Dashboard with "Due soon" | Contribution report |
+| Leader dashboard: waiting for approval and due soon | Contribution report per member |
 |---|---|
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Contribution report](docs/screenshots/report.png) |
+| ![Leader dashboard](docs/screenshots/dashboard.png) | ![Contribution report](docs/screenshots/report.png) |
 
 | Professor dashboard |
 |---|

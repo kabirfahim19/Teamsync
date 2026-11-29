@@ -1457,6 +1457,14 @@ test('tools/online-zip.sh packs every file the pages load (a missing file breaks
     check($missing === [], 'not in the zip: ' . implode(', ', $missing) . '. Add it to APP_FILES in tools/online-zip.sh');
 });
 
+test('every page has a short description, which Google shows under the title in search results', function () {
+    $header = file_get_contents(APP_DIR . '/includes/header.php');
+    check((bool) preg_match('/<meta name="description" content="([^"<]+)">/', $header, $m), 'no <meta name="description"> in includes/header.php');
+    $length = mb_strlen($m[1]);
+    check($length >= 50 && $length <= 160, "the description has $length characters; Google shows about 50 to 160");
+    check(str_contains($m[1], 'Teamsync'), 'the description should name Teamsync');
+});
+
 test('every PHP file of the app has no syntax errors', function () {
     $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(APP_DIR, FilesystemIterator::SKIP_DOTS));
     $checked = 0;

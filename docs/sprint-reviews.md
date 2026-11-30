@@ -1,8 +1,8 @@
 # Teamsync – Sprint Reviews and Retrospectives
 
-Sprints 0 to 3 are done (Sprint 3 ended on Nov 30): all 31 functional requirements and all 12 user stories are merged into `main`, the app runs online at https://teamsync-du.fwh.is and can be installed on a phone. Left for the final presentation week (Dec 1 – 7): the slides, the user guide, the timed usability test and demo practice.
+Sprints 0 to 3 are done (Sprint 3 ended on Nov 30): all 32 functional requirements and all 13 user stories are merged into `main`, the app runs online at https://teamsync-du.fwh.is and can be installed on a phone. Left for the final presentation week (Dec 1 – 7): the slides, the user guide, the timed usability test and demo practice.
 
-Requirements: `docs/Teamsync-Requirements-v1.5.pdf` (SRS v1.5, Nov 27, 2026). All 31 functional requirements are done.
+Requirements: `docs/Teamsync-Requirements-v1.6.pdf` (SRS v1.6, Dec 1, 2026). All 32 functional requirements are done.
 
 ## Summary
 
@@ -193,4 +193,4 @@ Merge checklist kept from the retrospectives: `chmod 644` new files → test as 
 | 5 | Check the diagrams against the app, then explain them in the presentation | Miraj Md | cards #197, #198 |
 | 6 | Fix every bug found in items 3 and 4 | Kabir Md Fahim | card #109 |
 | 7 | Demo practice with the whole team | Kabir Md Fahim | card #111 |
-| 8 | SRS v1.6: add installing as an app as FR-32 | Kabir Md Fahim | – |
+| 8 | SRS v1.6: add installing as an app as FR-32: done Dec 1 (with US-13 and TC-32) | Kabir Md Fahim | – |

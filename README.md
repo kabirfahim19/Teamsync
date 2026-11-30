@@ -9,7 +9,7 @@ Teamsync is a web application where a student team can plan, assign and track it
 
 **Live demo:** https://teamsync-du.fwh.is (sample data; log in as `alex@demo.test`, `minji@demo.test` or `prof@demo.test`, password `demo1234`)
 
-**Status:** All 31 functional requirements and all 12 user stories are merged into `main`. The rest of Sprint 3 (until Nov 30) is for team testing, diagrams, slides and the user guide.
+**Status:** All 32 functional requirements and all 13 user stories are merged into `main`. Sprint 3 ended on Nov 30; the final week (Dec 1 – 7) is for the slides, the user guide, the timed usability test and demo practice.
 
 ![Kanban board with the To Do, In Progress, Review and Done columns](docs/screenshots/board.png)
 
@@ -158,7 +158,7 @@ The tests build a new SQLite database in memory, so they never touch your MySQL 
 
 When you add a table or a column to `database/schema.sql`, add it to `tests/sqlite_schema.sql` too. A test checks that the two files match.
 
-**Manual tests:** the pages themselves (forms, HTTP 403 answers, drag-and-drop) are tested by hand with test cases TC-01 to TC-31 in the SRS.
+**Manual tests:** the pages themselves (forms, HTTP 403 answers, drag-and-drop) are tested by hand with test cases TC-01 to TC-32 in the SRS.
 
 **Non-functional checks:** speed, security, permissions, accessibility and browser support (NFR-01 to NFR-16) were checked on Nov 20, 2026. The results are in [`docs/nfr-checks.md`](docs/nfr-checks.md).
 
@@ -223,7 +223,7 @@ Teamsync/
 │   ├── add_review_status.sql    Adds the Review status to an older database
 │   └── add_handins.sql          Adds the hand-in table to an older database
 ├── docs/
-│   ├── Teamsync-Requirements-v1.5.pdf   Software Requirements Specification
+│   ├── Teamsync-Requirements-v1.6.pdf   Software Requirements Specification
 │   ├── sprint-reviews.md                Sprint reviews and retrospectives
 │   ├── nfr-checks.md                    Results of the non-functional requirement checks
 │   ├── diagrams/                        Use case, class, sequence and ER diagrams
@@ -253,7 +253,7 @@ Teamsync/
 
 ## How we work
 
-We use **Scrum** with one-week sprints. Requirements, user stories, use cases and the traceability table are in [`docs/Teamsync-Requirements-v1.5.pdf`](docs/Teamsync-Requirements-v1.5.pdf). The use case, class, sequence and ER diagrams are in [`docs/diagrams/`](docs/diagrams/). What we learned after each sprint is in [`docs/sprint-reviews.md`](docs/sprint-reviews.md).
+We use **Scrum** with one-week sprints. Requirements, user stories, use cases and the traceability table are in [`docs/Teamsync-Requirements-v1.6.pdf`](docs/Teamsync-Requirements-v1.6.pdf). The use case, class, sequence and ER diagrams are in [`docs/diagrams/`](docs/diagrams/). What we learned after each sprint is in [`docs/sprint-reviews.md`](docs/sprint-reviews.md).
 
 Every user story is a GitHub **Issue** on the *Teamsync Sprint Board*. For each issue:
 
@@ -290,7 +290,7 @@ Sprints 1 and 2 took far less time than planned, so Sprint 3 started early, on N
 | 0 | Nov 3 – 9 | Nov 8 | Setup, sign-up, login, roles | Done |
 | 1 | Nov 10 – 16 | Nov 10 | Projects, invite codes, board, tasks | Done |
 | 2 | Nov 17 – 23 | Nov 11 – 12 | Contribution report, professor view, due-soon list, drag-and-drop | Done |
-| 3 | Nov 24 – 30 | Nov 13 – 30 | Nov 13 – 16: online site, professor code, email reminders, password reset, login protection, automated tests, task comments<br>Nov 17 – 25: SRS v1.4, non-functional checks, session cookie and security headers<br>Nov 25 – 27: one-zip deploy, task history, leader approval, hand-in links, SRS v1.5<br>Nov 24 – 30: team testing, UML and ER diagrams, slides, user guide | In progress |
-| Week 14 | Dec 1 – 7 | | Final presentation and demo | – |
+| 3 | Nov 24 – 30 | Nov 13 – 30 | Nov 13 – 16: online site, professor code, email reminders, password reset, login protection, automated tests, task comments<br>Nov 17 – 25: SRS v1.4, non-functional checks, session cookie and security headers<br>Nov 25 – 27: one-zip deploy, task history, leader approval, hand-in links, SRS v1.5<br>Nov 28 – 30: UML and ER diagrams, install as an app, the team's test run, Sprint 3 notes | Done |
+| Week 14 | Dec 1 – 7 | Dec 1 – | SRS v1.6, slides, user guide, timed usability test, demo practice, final presentation and demo | In progress |
 
 Sprint reviews and retrospectives: [`docs/sprint-reviews.md`](docs/sprint-reviews.md).

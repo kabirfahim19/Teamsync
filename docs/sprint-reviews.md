@@ -1,6 +1,6 @@
 # Teamsync – Sprint Reviews and Retrospectives
 
-Sprints 0 to 2 are done and Sprint 3 is under way: all 31 functional requirements and all 12 user stories are merged into `main`, and the app runs online at https://teamsync-du.fwh.is. What is left of Sprint 3 is manual testing, the timed usability test, diagrams, slides and the user guide.
+Sprints 0 to 3 are done (Sprint 3 ended on Nov 30): all 31 functional requirements and all 12 user stories are merged into `main`, the app runs online at https://teamsync-du.fwh.is and can be installed on a phone. Left for the final presentation week (Dec 1 – 7): the slides, the user guide, the timed usability test and demo practice.
 
 Requirements: `docs/Teamsync-Requirements-v1.5.pdf` (SRS v1.5, Nov 27, 2026). All 31 functional requirements are done.
 
@@ -11,7 +11,7 @@ Requirements: `docs/Teamsync-Requirements-v1.5.pdf` (SRS v1.5, Nov 27, 2026). Al
 | 0 | Nov 3 – Nov 9 | Setup, sign-up, login, roles | Starter commit | Nov 8 |
 | 1 | Nov 10 – Nov 16 | Projects, invite codes, Kanban board, tasks | #1 (#5), #2 (#6), #3 (#7), #4 (#8) | Nov 10 |
 | 2 | Nov 17 – Nov 23 | Contribution report, professor view, reminders, drag-and-drop | #9 (#16), #10 (#17), #11 (#18), #12 (#19) | Nov 11 – Nov 12 |
-| 3 | Nov 24 – Nov 30 | Online site, professor code, email reminders, password reset, login protection, automated tests, task comments; testing, UML/ER update, final slides | #25 (#26), #28 (#30), #31 (#32), #33 (#34), #35 (#36), #38 (#37), #48 (#49), #50 (#51), #54 (#55), #56 (#57), #58 (#60), #59 (#61), #62 (#63); #13, #14, #15 open | Nov 13 – 26 (code) |
+| 3 | Nov 24 – Nov 30 | Online site, professor code, email reminders, password reset, login protection, automated tests, task comments, leader approval; testing, UML/ER diagrams, install as an app, final slides | #25 (#26), #28 (#30), #31 (#32), #33 (#34), #35 (#36), #38 (#37), #48 (#49), #50 (#51), #54 (#55), #56 (#57), #58 (#60), #59 (#61), #62 (#63), #13 (#67), #68 (#69), (#70), (#71); #14, #15 open | Nov 13 – 30 |
 
 Sprints 1 and 2 finished well before their planned dates, so Sprint 3 started early, on Nov 13.
 
@@ -133,6 +133,28 @@ Not done: FR-19 (email one day before the due date). It is a *Could*, and XAMPP 
 
 ---
 
+## Sprint 3 – Nov 28 to Nov 30 (end of Sprint 3)
+
+**Review**
+
+- #13 Use case, class, sequence and ER diagrams in `docs/diagrams/`, written in Mermaid so GitHub draws them (#67). The diagrams were made by Kabir Md Fahim; Miraj Md checks them against the app (board card #197) and explains them in the final presentation (#198). The README's Team table now lists Miraj Md as Team member
+- #68 Install Teamsync as an app: web app manifest, icons, a service worker that shows an offline page and never stores team data, and an "Install the app" button on the dashboard (#69). Checked in Chrome: installable, and the offline page shows without a connection; 104 automated tests
+- Test run of TC-01 to TC-31 on the live site by Fahim Iftekhar Zaman (#14), handed in on the team board with a link and approved (card #191). No bug issues were opened from it
+- README screenshots refreshed with the Review column, the approval list and the hand-in link (#70)
+- The live site was added to Google Search Console (Nov 28), and every page now has a description for search results (#71)
+- The diagrams, the phone app and the hand-in flow went online on Nov 28
+
+**Retrospective**
+
+| Went well | Went wrong | Change |
+| --- | --- | --- |
+| The phone app was checked in a real browser before it was merged: installable, offline page, and the free host's settings | The free host answers requests that come without its cookie with a check page, so a phone could not read the app manifest | The manifest is fetched with the cookie (`crossorigin="use-credentials"`). Google's crawler is let through by the host |
+| Every member now has cards with due dates on our own board and hands in work with a link | The diagram issue (#13) made no progress with its first owner | The leader made the diagrams; the member checks and presents them (#197, #198), and the README shows who did what |
+| The full test run was done by a team member, not by the developer | Two pull requests (#70, #71) stayed open for a day after their tests passed | Merge as soon as the tests are green: a pull request that is not merged reaches neither `main` nor the live site |
+| | Members said they did not get reminder emails, although the app reported no failed emails | First check the sending Gmail's Sent folder and the members' Spam folders. Backlog: show on the task page when its reminder was emailed |
+
+---
+
 ## Process retrospective (Sprints 0–2)
 
 - **The code is ahead of the team.** All coding so far was done by Kabir Md Fahim. The other three members have not yet accepted their GitHub invitations, so issues #13 to #15 are still waiting for them.
@@ -153,3 +175,22 @@ Not done: FR-19 (email one day before the due date). It is a *Could*, and XAMPP 
 | 8 | Get a reminder and a reset email into a real Gmail inbox, then mark FR-19 Done in the SRS: done Nov 18 (SRS v1.4) | Kabir Md Fahim | #28 |
 
 Merge checklist kept from the retrospectives: `chmod 644` new files → test as every role → hard refresh → push → pull request → merge → `git pull`.
+
+## Process retrospective (Sprint 3)
+
+- **The team works in Teamsync itself.** Each member has cards with due dates, hands in finished work with a link, and the leader approves it. Using our own app showed real gaps (unfinished work could be marked Done) and they were fixed the same day.
+- **Testing is no longer done by the developer only.** A team member ran all 31 test cases on the live site.
+- **The code is still written by one person.** All code was written by Kabir Md Fahim; the other members' work is testing, diagram checks, slides and the user guide.
+
+## Action items for the final week (Dec 1 – 7)
+
+| # | Action | Owner | Issue or card |
+| --- | --- | --- | --- |
+| 1 | Final slides with screenshots and the four diagrams | Hossain Md Fahim Al | #15 (card #194) |
+| 2 | User guide in `docs/user-guide.md` | Hossain Md Fahim Al | #15 (card #195) |
+| 3 | Timed usability test with 3 classmates (NFR-08) | Fahim Iftekhar Zaman | card #192 |
+| 4 | Final check of the live site (TC-03, TC-15, TC-28) | Fahim Iftekhar Zaman | card #193 |
+| 5 | Check the diagrams against the app, then explain them in the presentation | Miraj Md | cards #197, #198 |
+| 6 | Fix every bug found in items 3 and 4 | Kabir Md Fahim | card #109 |
+| 7 | Demo practice with the whole team | Kabir Md Fahim | card #111 |
+| 8 | SRS v1.6: add installing as an app as FR-32 | Kabir Md Fahim | – |

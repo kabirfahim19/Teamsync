@@ -13,6 +13,7 @@ $authLayout = $authLayout ?? false;
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Teamsync is a task board for student teams: plan, assign and track your team project, with email reminders and fair contribution reports.">
     <title><?= e($pageTitle) ?> · Teamsync</title>
     <link rel="icon" href="favicon.ico">
     <link rel="manifest" href="manifest.json" crossorigin="use-credentials">

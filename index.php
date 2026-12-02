@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['user_id'] = $user['user_id'];
             $_SESSION['name']    = $user['name'];
             $_SESSION['role']    = $user['role'];
-            header('Location: dashboard.php');
+            header('Location: ' . take_return_page());   // the page they wanted, e.g. an invite link
             exit;
         }
         record_failed_login($pdo, $email);
@@ -63,8 +63,11 @@ require __DIR__ . '/includes/header.php';
             <h2>Log in</h2>
             <p class="muted">Welcome back. Use the email you signed up with.</p>
 
+            <?php if (return_page_is_invite() && !isset($_GET['registered'])): ?>
+                <p class="alert alert-info" role="status">Log in to join the project you were invited to. New here? <a href="register.php">Create an account</a> first.</p>
+            <?php endif; ?>
             <?php if (isset($_GET['registered'])): ?>
-                <p class="alert alert-success" role="status">Account created. You can log in now.</p>
+                <p class="alert alert-success" role="status">Account created. You can log in now<?= return_page_is_invite() ? ', and then join the project' : '' ?>.</p>
             <?php endif; ?>
             <?php if (isset($_GET['reset'])): ?>
                 <p class="alert alert-success" role="status">Password changed. Log in with your new password.</p>

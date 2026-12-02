@@ -151,6 +151,7 @@ input:focus, select:focus, .btn:focus-visible {
 .alert p { margin: 0; }
 .alert-error   { background: var(--error-bg);   color: var(--error-text); }
 .alert-success { background: var(--success-bg); color: var(--success-text); }
+.alert-info    { background: var(--paper-2);    color: var(--navy); }
 
 /* ---------- Logged-in pages ---------- */
 
@@ -476,6 +477,12 @@ textarea:focus { outline: 3px solid var(--blue); outline-offset: 2px; }
 .task-facts dd { margin: 0; display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .task-facts dd.reminder-status { font-size: 14px; font-weight: 500; }
 .task-head-actions { margin: 16px 0 0; }
+
+/* Invite page: a big QR code of the join link (#75), black on white in every theme so phones can read it */
+.invite-card { display: grid; justify-items: center; gap: 12px; text-align: center; margin-top: 20px; }
+.invite-card .qr { display: block; width: min(100%, 420px); height: auto; border-radius: 8px; }
+.invite-code-big { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: 0.08em; }
+.invite-link { margin: 0; overflow-wrap: anywhere; }
 
 .comments h2 { display: flex; align-items: center; gap: 10px; margin: 0; }
 .comment-empty { margin: 16px 0 0; }

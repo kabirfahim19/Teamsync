@@ -30,10 +30,11 @@ function is_logged_in(): bool
     return isset($_SESSION['user_id']);
 }
 
-// Send the visitor to the login page if they are not logged in.
+// Send the visitor to the login page if they are not logged in. The page they wanted opens after the login.
 function require_login(): void
 {
     if (!is_logged_in()) {
+        remember_return_page();
         header('Location: index.php');
         exit;
     }

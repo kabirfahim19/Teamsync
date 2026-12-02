@@ -44,6 +44,7 @@ Teamsync is a web application where a student team can plan, assign and track it
 | Leader approval: a member moves a finished task to Review; only the leader approves it to Done, and the leader's dashboard lists what is waiting | Team Leader, Team members | #59 |
 | Hand-in with a link: moving a task to Review asks for a link to the work (pull request, Drive file); it is posted as a comment and shown in the leader's approval list. Links in comments are clickable | Team members, Team Leader | #62 |
 | Install as an app: add Teamsync to a phone's home screen or a computer, open it without the browser bar, and see an offline page when there is no connection | Everyone | #68 |
+| Invite with a QR code: the board's "Show QR code" page shows the join link as a big QR code; scanning it opens the join page with the code filled in, and after logging in or signing up the visitor comes back to it | Team Leader, Team Member | #75 |
 
 
 ## Screenshots
@@ -98,7 +99,7 @@ The screenshots show the live demo with its sample team, Campus Cafe Order App (
 **Or step by step:**
 
 1. **Sign up** as a Team Leader and **create a project**. Note its invite code.
-2. In a private window, sign up as a Team Member and **join** with the invite code.
+2. In a private window, sign up as a Team Member and **join** with the invite code. Or open **Show QR code** on the board and scan it with a phone.
 3. As the leader, **add tasks** and assign them to members.
    Optional: `database/sample_tasks.sql` adds 6 sample tasks to the newest project.
 4. **Drag** a card to another column, or use its buttons.
@@ -144,7 +145,7 @@ Always upload the whole zip, never single files. One missing file (for example a
 
 ## Testing
 
-**Automated tests** check the app's rules without a browser: invite codes, task checks, who may move a task, overdue and due-soon dates, email reminders, the contribution report, password reset links, the login block, the security headers and the installable app. Each test names its requirement or test case from the SRS, for example `TC-07` or `FR-27`.
+**Automated tests** check the app's rules without a browser: invite codes, task checks, who may move a task, overdue and due-soon dates, email reminders, the contribution report, password reset links, the login block, the security headers, the installable app and the invite link with its QR code. Each test names its requirement or test case from the SRS, for example `TC-07` or `FR-27`.
 
 Run them from the Teamsync folder:
 
@@ -173,7 +174,8 @@ Teamsync/
 ├── logout.php            Log out (POST only)
 ├── dashboard.php         My projects and "Due soon"
 ├── create_project.php    New project with invite code
-├── join_project.php      Join with an invite code
+├── join_project.php      Join with an invite code (an invite link fills it in)
+├── invite.php            Big QR code of the project's invite link (#75)
 ├── board.php             Kanban board of one project (To Do, In Progress, Review, Done)
 ├── task.php              One task and its comments
 ├── task_form.php         Add, edit or delete a task (leader only)
@@ -193,6 +195,7 @@ Teamsync/
 │   ├── session.php       Session cookie settings (HttpOnly, Secure, SameSite)
 │   ├── security_headers.php  What the browser may load; no framing by other sites
 │   ├── projects.php      Projects, members, invite codes
+│   ├── invite.php        Invite link and its QR code as SVG
 │   ├── tasks.php         Tasks, board columns, due-soon list
 │   ├── mail.php          Sending email over SMTP
 │   ├── reminders.php     Email reminders (FR-19)
@@ -209,7 +212,8 @@ Teamsync/
 │   ├── icons/            App icons for phones and computers (192, 512, maskable, iPhone)
 │   └── js/app.js         Delete confirmation, drag-and-drop, hand-in box, sign-up form, reminder call, install button
 ├── lib/
-│   └── PHPMailer/        Sends email over SMTP (LGPL 2.1, unchanged)
+│   ├── PHPMailer/        Sends email over SMTP (LGPL 2.1, unchanged)
+│   └── qrcode/           Makes QR codes (MIT, Kazuhiko Arase, unchanged)
 ├── database/
 │   ├── schema.sql        Tables: users, projects, project_members, tasks, password_resets, login_attempts, task_comments, task_events, task_handins
 │   ├── sample_tasks.sql  Optional sample tasks

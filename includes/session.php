@@ -68,3 +68,46 @@ function forget_login(): void
         session_regenerate_id(true);
     }
 }
+
+// ---------- The page to open after logging in (#75) ----------
+// Someone who opens a page while logged out (an invite link from a QR code, a board link from a reminder
+// email) is sent to the login page. The page they wanted is kept in the session, and after logging in
+// (or signing up, then logging in) they land on it instead of the dashboard.
+
+// Only a page of this app in its main folder, like "join_project.php?code=TS-K7QM": never another site,
+// another folder, or a page that would loop back to the login.
+function is_safe_return_page(string $page): bool
+{
+    return (bool) preg_match('/^[a-z_]+\.php(\?[A-Za-z0-9=&%_.-]*)?$/', $page)
+        && !preg_match('/^(index|register|logout)\.php/', $page);
+}
+
+// Keep the page of this GET request, to open it after the login.
+function remember_return_page(): void
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+        return;
+    }
+    $uri   = (string) ($_SERVER['REQUEST_URI'] ?? '');
+    $page  = basename((string) parse_url($uri, PHP_URL_PATH));
+    $query = (string) parse_url($uri, PHP_URL_QUERY);
+    $page .= $query !== '' ? '?' . $query : '';
+    if (is_safe_return_page($page)) {
+        $_SESSION['return_to'] = $page;
+    }
+}
+
+// The page to open after logging in (the kept one, once), else the dashboard.
+function take_return_page(): string
+{
+    $page = (string) ($_SESSION['return_to'] ?? '');
+    unset($_SESSION['return_to']);
+    return is_safe_return_page($page) ? $page : 'dashboard.php';
+}
+
+// Is the kept page an invite link? Then the login page says why the visitor is there.
+function return_page_is_invite(): bool
+{
+    return str_starts_with((string) ($_SESSION['return_to'] ?? ''), 'join_project.php?');
+}
+

@@ -57,6 +57,7 @@ require __DIR__ . '/includes/header.php';
                     <span class="readonly-badge">Read-only view</span>
                 <?php else: ?>
                     <span>Invite code <span class="code"><?= e($project['invite_code']) ?></span></span>
+                    <a href="invite.php?project=<?= $projectId ?>">Show QR code</a>
                 <?php endif; ?>
             </p>
         </div>

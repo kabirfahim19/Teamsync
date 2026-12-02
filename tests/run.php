@@ -52,6 +52,7 @@ require_once APP_DIR . '/includes/login_guard.php';
 require_once APP_DIR . '/includes/comments.php';
 require_once APP_DIR . '/includes/session.php';
 require_once APP_DIR . '/includes/security_headers.php';
+require_once APP_DIR . '/includes/invite.php';
 
 
 // ======================================================================
@@ -1403,6 +1404,79 @@ test('#68  tools/online-zip.sh packs the manifest, the service worker and the of
     foreach (['manifest.json', 'sw.js', 'offline.html', 'assets'] as $file) {
         check(in_array($file, $packed, true), "$file is not in APP_FILES");
     }
+});
+
+
+group('Invite link and QR code (#75)');
+
+test('#75  the invite link opens the join page with the code', function () {
+    check_same('https://teamsync-du.fwh.is/join_project.php?code=TS-K7QM', invite_link('https://teamsync-du.fwh.is/', 'TS-K7QM'));
+    check_same('http://localhost/Teamsync/join_project.php?code=TS-K7QM', invite_link('http://localhost/Teamsync', 'TS-K7QM'));
+});
+
+test('#75  the QR code is an SVG of black squares on white, with the quiet zone around it', function () {
+    $link = 'https://teamsync-du.fwh.is/join_project.php?code=TS-K7QM';
+    $svg  = qr_svg($link, 'QR code of <the link>');
+    $qr   = QRCode::getMinimumQRCode($link, QR_ERROR_CORRECT_LEVEL_M);
+    $count = $qr->getModuleCount();
+    $dark = 0;
+    for ($row = 0; $row < $count; $row++) {
+        for ($col = 0; $col < $count; $col++) {
+            $dark += $qr->isDark($row, $col) ? 1 : 0;
+        }
+    }
+    check($count >= 21 && ($count - 17) % 4 === 0, "$count is not a QR code size");
+    check(str_contains($svg, 'viewBox="0 0 ' . ($count + 8) . ' ' . ($count + 8) . '"'), 'the 4-square quiet zone is missing');
+    check_same($dark, substr_count($svg, 'h1v1h-1z'), 'dark squares');
+    check(str_contains($svg, 'M4 4h1v1h-1z'), 'the top-left finder pattern does not start at the corner');
+    check(str_contains($svg, 'aria-label="QR code of &lt;the link&gt;"'), 'the label is not escaped');
+    check(!preg_match('/<script|\son[a-z]+=/i', $svg), 'the SVG must not hold a script');
+});
+
+db_test('#75  a code from a link finds its project, written in any form', function (PDO $pdo) {
+    $team = make_team($pdo);
+    check_same('Campus Cafe Order App', invited_project($pdo, strtolower(str_replace('-', ' ', $team['code'])))['title'] ?? null, 'found');
+    check_same(null, invited_project($pdo, 'TS-ZZZZ'), 'unknown code');
+    check_same(null, invited_project($pdo, '<script>'), 'not a code');
+});
+
+test('#75  after logging in, the visitor lands on the page they asked for, never on another site', function () {
+    foreach (['join_project.php?code=TS-K7QM', 'board.php?project=3', 'task.php?id=12'] as $page) {
+        check(is_safe_return_page($page), "$page should be allowed");
+    }
+    foreach (['https://evil.example/a.php', '//evil.example/a.php', '../config/db.php', 'api/update_task.php',
+              'join_project.php?code=<script>', 'index.php', 'logout.php', 'register.php?x=1', ''] as $page) {
+        check(!is_safe_return_page($page), "$page must not be allowed");
+    }
+
+    $_SESSION = [];
+    $_SERVER['REQUEST_METHOD'] = 'GET';
+    $_SERVER['REQUEST_URI'] = '/Teamsync/join_project.php?code=TS-K7QM';
+    remember_return_page();
+    check(return_page_is_invite(), 'an invite link should be recognised');
+    check_same('join_project.php?code=TS-K7QM', take_return_page(), 'first login');
+    check_same('dashboard.php', take_return_page(), 'used once, then the dashboard');
+
+    $_SERVER['REQUEST_URI'] = '//evil.example/x.php?a=1';
+    remember_return_page();
+    check_same('x.php?a=1', $_SESSION['return_to'] ?? 'nothing', 'only the page name of this site is kept');
+
+    $_SESSION = ['return_to' => 'https://evil.example/'];
+    check_same('dashboard.php', take_return_page(), 'a bad page from the session is ignored');
+
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $_SERVER['REQUEST_URI'] = '/Teamsync/join_project.php?code=TS-K7QM';
+    remember_return_page();
+    check_same([], $_SESSION, 'a form post is not kept');
+    $_SESSION = [];
+});
+
+test('#75  the invite page is only for members of the project, and the board links to it', function () {
+    $page = file_get_contents(APP_DIR . '/invite.php');
+    check(str_contains($page, "require_role(['leader', 'member']);"), 'professors must not open the invite page');
+    check(str_contains($page, 'is_project_member('), 'only members of the project may see its QR code');
+    $board = file_get_contents(APP_DIR . '/board.php');
+    check((bool) preg_match('/<\?php else: \?>\s*<span>Invite code.*?invite\.php\?project=/s', $board), 'the board should link to the QR code next to the invite code, not for professors');
 });
 
 

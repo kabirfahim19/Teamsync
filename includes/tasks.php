@@ -276,3 +276,26 @@ function get_waiting_for_review(PDO $pdo, int $leaderId): array
     $stmt->execute([$leaderId]);
     return $stmt->fetchAll();
 }
+
+// A short fingerprint of everything a project's board shows (#77). It changes when a task is added, deleted,
+// moved, edited or commented on, when someone joins or leaves, and at midnight (when tasks become overdue).
+// The board asks for it every few seconds (api/board_version.php) and redraws itself when it changed.
+function board_version(PDO $pdo, int $projectId): string
+{
+    $stmt = $pdo->prepare(
+        'SELECT t.task_id, t.status, t.title, t.priority, t.due_date, t.assignee_id,
+                (SELECT COUNT(*) FROM task_comments c WHERE c.task_id = t.task_id) AS comments
+         FROM tasks t
+         WHERE t.project_id = ?
+         ORDER BY t.task_id'
+    );
+    $stmt->execute([$projectId]);
+    $tasks = $stmt->fetchAll(PDO::FETCH_NUM);
+
+    $stmt = $pdo->prepare('SELECT user_id FROM project_members WHERE project_id = ? ORDER BY user_id');
+    $stmt->execute([$projectId]);
+    $members = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    return substr(sha1(json_encode([$tasks, $members, date('Y-m-d')])), 0, 16);
+}
+

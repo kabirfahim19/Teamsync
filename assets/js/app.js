@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initProfessorCodeField();
     sendDueReminders();
     initInstallApp();
+    initLiveBoard();
 });
 
 // Install Teamsync as an app on a phone or computer (#68).
@@ -210,7 +211,17 @@ function initHandInDialog(board, csrf) {
 // Sends a move to the server; when it is saved, the card moves on the board.
 // extra = more fields to send (a hand-in's link and note).
 // Returns the error message to show, or '' when the move worked.
+// While a move is being saved, the live board (#77) waits, so it never redraws a card in mid-move.
 async function moveCard(csrf, card, column, extra = {}) {
+    boardBusy++;
+    try {
+        return await saveMove(csrf, card, column, extra);
+    } finally {
+        boardBusy--;
+    }
+}
+
+async function saveMove(csrf, card, column, extra) {
     const status = column.dataset.status;
     const from = card.closest('.column');
     const body = new FormData();
@@ -375,3 +386,126 @@ function announce(message) {
         live.textContent = message;
     }
 }
+
+// ---------- Live board (#77) ----------
+// Every few seconds the board asks the server for its version (api/board_version.php). When someone else
+// added, moved, edited or commented on a task, it fetches the board again and swaps in the columns: no
+// reload, and the changed cards flash once. It pauses while the tab is hidden, while a card is dragged,
+// a move is being saved or a box is open, and stops when the login has ended.
+const LIVE_BOARD_SECONDS = 5;
+let boardBusy = 0;   // moves being saved
+
+function initLiveBoard() {
+    const board = document.querySelector('.board[data-version]');
+    if (!board || !window.fetch || !window.DOMParser) {
+        return;
+    }
+    const badge = document.querySelector('[data-live-badge]');
+    let timer = null;
+    let checking = false;
+
+    const check = async () => {
+        if (checking || document.hidden || boardIsBusy(board)) {
+            return;
+        }
+        checking = true;
+        try {
+            const response = await fetch(`api/board_version.php?project=${encodeURIComponent(board.dataset.project)}`, {
+                headers: { Accept: 'application/json' },
+                cache: 'no-store',
+            });
+            if ([401, 403, 404].includes(response.status)) {
+                stop();   // logged out, or no longer in the project: a reload shows why
+                return;
+            }
+            const data = await response.json();   // a web host's check page is not JSON: try again next time
+            if (data.version && data.version !== board.dataset.version) {
+                await redrawBoard(board, data.version);
+            }
+        } catch {
+            // offline, or not JSON: try again next time
+        } finally {
+            checking = false;
+        }
+    };
+    const start = () => {
+        if (!timer) {
+            timer = setInterval(check, LIVE_BOARD_SECONDS * 1000);
+        }
+    };
+    const stop = () => {
+        clearInterval(timer);
+        timer = null;
+        if (badge) {
+            badge.hidden = true;
+        }
+    };
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            clearInterval(timer);
+            timer = null;
+        } else {
+            check();
+            start();
+        }
+    });
+    if (badge) {
+        badge.hidden = false;
+    }
+    start();
+}
+
+function boardIsBusy(board) {
+    return boardBusy > 0 || board.querySelector('.dragging') !== null || document.querySelector('dialog[open]') !== null;
+}
+
+// Fetches the board page again and swaps in its columns, progress and member count.
+async function redrawBoard(board, version) {
+    const response = await fetch(`board.php?project=${encodeURIComponent(board.dataset.project)}`, { cache: 'no-store' });
+    if (!response.ok) {
+        return;
+    }
+    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const fresh = page.querySelector('.board[data-version]');
+    if (!fresh || boardIsBusy(board)) {
+        return;   // not the board (a check page), or the user started something meanwhile: next time
+    }
+
+    board.querySelectorAll('.card-updated').forEach((card) => card.classList.remove('card-updated'));
+    const before = new Map([...board.querySelectorAll('.task-card')].map((card) => [card.dataset.taskId, card.outerHTML]));
+
+    fresh.querySelectorAll('.column').forEach((freshColumn) => {
+        const column = board.querySelector(`.column[data-status="${freshColumn.dataset.status}"]`);
+        if (column) {
+            column.innerHTML = freshColumn.innerHTML;   // the column keeps its drag-and-drop listeners
+        }
+    });
+
+    let changed = 0;
+    board.querySelectorAll('.task-card').forEach((card) => {
+        if (before.get(card.dataset.taskId) !== card.outerHTML) {
+            card.classList.add('card-updated');
+            changed++;
+        }
+    });
+    setTimeout(() => board.querySelectorAll('.card-updated').forEach((card) => card.classList.remove('card-updated')), 4000);
+
+    const copy = (selector, apply) => {
+        const from = page.querySelector(selector);
+        const to = document.querySelector(selector);
+        if (from && to) {
+            apply(from, to);
+        }
+    };
+    copy('#progress-text', (from, to) => { to.textContent = from.textContent; });
+    copy('#progress-bar', (from, to) => to.setAttribute('aria-valuenow', from.getAttribute('aria-valuenow')));
+    copy('#progress-fill', (from, to) => { to.style.width = from.style.width; });
+    copy('.board-meta', (from, to) => { to.innerHTML = from.innerHTML; });
+
+    board.dataset.version = fresh.dataset.version || version;
+    if (changed) {
+        announce(`The board was updated: ${changed} ${changed === 1 ? 'task' : 'tasks'} changed.`);
+    }
+}
+

@@ -2,6 +2,7 @@
 // Kanban board of one project: To Do, In Progress, Review, Done. Issue #3
 // A member hands a finished task in to Review; only the leader moves it to Done (FR-30).
 // Each card links to its task page with the comments (FR-28).
+// The board updates itself while it is open (#77): data-version below, api/board_version.php, assets/js/app.js.
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/projects.php';
 require_once __DIR__ . '/includes/tasks.php';
@@ -60,6 +61,7 @@ require __DIR__ . '/includes/header.php';
                     <a href="invite.php?project=<?= $projectId ?>">Show QR code</a>
                 <?php endif; ?>
             </p>
+            <p class="live-badge" data-live-badge hidden><span class="live-dot" aria-hidden="true"></span>Live: updates by itself</p>
         </div>
         <div class="progress-wrap">
             <div class="progress-label">
@@ -95,7 +97,7 @@ require __DIR__ . '/includes/header.php';
         </p>
     <?php endif; ?>
 
-    <div class="board" data-csrf="<?= e(csrf_token()) ?>">
+    <div class="board" data-csrf="<?= e(csrf_token()) ?>" data-project="<?= $projectId ?>" data-version="<?= e(board_version($pdo, $projectId)) ?>">
         <?php foreach (TASK_STATUSES as $status => $label): ?>
             <section class="column" data-status="<?= e($status) ?>" aria-label="<?= e($label) ?>">
                 <div class="column-head">

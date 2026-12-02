@@ -68,6 +68,34 @@ function reminder_email(array $task, string $siteUrl): array
     return [$subject, $html, $text];
 }
 
+// What happened to a task's reminder email, for the task page (FR-19): when it was emailed, or why there is none (yet).
+// $task needs status, due_date, assignee_id, assignee_email and reminder_sent_at (get_task_details()).
+function reminder_status(array $task): string
+{
+    if (!empty($task['reminder_sent_at'])) {
+        if (is_undeliverable((string) ($task['assignee_email'] ?? ''))) {
+            return 'None: the assignee has a demo address';
+        }
+        return 'Emailed ' . (new DateTime($task['reminder_sent_at']))->format('M j, g:i A');
+    }
+    if (in_array($task['status'], TASK_HANDED_IN, true)) {
+        return 'None needed: handed in';
+    }
+    if (empty($task['due_date'])) {
+        return 'None: the task has no due date';
+    }
+    if (empty($task['assignee_id'])) {
+        return 'None: nobody is assigned';
+    }
+    if ($task['due_date'] < (new DateTime('today'))->format('Y-m-d')) {
+        return 'None: the due date has passed';
+    }
+    if (mail_settings() === null) {
+        return 'None: email is not set up on this site';
+    }
+    return 'Not sent yet: it goes out when the task is due today or tomorrow';
+}
+
 // Send up to $limit reminders. Returns ['enabled' => bool, 'sent' => n, 'skipped' => n, 'failed' => n].
 function send_due_reminders(PDO $pdo, string $siteUrl, int $limit = 5): array
 {

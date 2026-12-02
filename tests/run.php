@@ -543,6 +543,35 @@ db_test('FR-19  when the mail server does not answer, the reminder is tried agai
     check_same([$first, $second], array_map('intval', array_column(get_reminders_due($pdo, 10), 'task_id')), 'both still waiting');
 });
 
+db_test('FR-19  the task page says when the reminder was emailed, or why there is none yet', function (PDO $pdo) {
+    $team = make_team($pdo);
+    $real = add_user($pdo, 'Real Student', 'real.student@gmail.com');
+    join_project($pdo, $team['pid'], $real);
+    $status = fn(int $id) => reminder_status(get_task_details($pdo, $id));
+
+    mail_on();
+    $waiting = add_task($pdo, $team['pid'], $real, 'Slides', 'todo', day(3));
+    check_same('Not sent yet: it goes out when the task is due today or tomorrow', $status($waiting), 'waiting');
+
+    $sent = add_task($pdo, $team['pid'], $real, 'Report', 'in_progress', day(1));
+    $pdo->exec("UPDATE tasks SET reminder_sent_at = '2026-11-28 01:02:00' WHERE task_id = $sent");
+    check_same('Emailed Nov 28, 1:02 AM', $status($sent), 'emailed');
+    move_task($pdo, $sent, 'in_progress', 'review', $real, ['link' => 'https://example.com/pr/1', 'note' => '']);
+    check_same('Emailed Nov 28, 1:02 AM', $status($sent), 'still shown after the hand-in');
+
+    $demo = add_task($pdo, $team['pid'], $team['alex'], 'Poster', 'todo', day(1));
+    $pdo->exec("UPDATE tasks SET reminder_sent_at = '2026-11-28 01:02:00' WHERE task_id = $demo");
+    check_same('None: the assignee has a demo address', $status($demo), 'demo account: skipped, not emailed');
+
+    check_same('None needed: handed in', $status(add_task($pdo, $team['pid'], $real, 'Done', 'done', day(1))), 'done');
+    check_same('None: the task has no due date', $status(add_task($pdo, $team['pid'], $real, 'Someday', 'todo', null)), 'no date');
+    check_same('None: nobody is assigned', $status(add_task($pdo, $team['pid'], null, 'Open', 'todo', day(1))), 'unassigned');
+    check_same('None: the due date has passed', $status(add_task($pdo, $team['pid'], $real, 'Late', 'todo', day(-2))), 'overdue');
+
+    mail_off();
+    check_same('None: email is not set up on this site', $status($waiting), 'email off');
+});
+
 test('FR-19  the reminder email names the task, the project and the board link', function () {
     [$subject, $html, $text] = reminder_email([
         'title' => 'Write report', 'due_date' => day(1), 'priority' => 'high', 'project_id' => 3,

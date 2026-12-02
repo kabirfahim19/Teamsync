@@ -120,7 +120,8 @@ function get_task(PDO $pdo, int $taskId): ?array
 function get_task_details(PDO $pdo, int $taskId): ?array
 {
     $stmt = $pdo->prepare(
-        'SELECT t.task_id, t.project_id, t.assignee_id, t.title, t.status, t.priority, t.due_date, u.name AS assignee_name
+        'SELECT t.task_id, t.project_id, t.assignee_id, t.title, t.status, t.priority, t.due_date, t.reminder_sent_at,
+                u.name AS assignee_name, u.email AS assignee_email
          FROM tasks t
          LEFT JOIN users u ON u.user_id = t.assignee_id
          WHERE t.task_id = ?'

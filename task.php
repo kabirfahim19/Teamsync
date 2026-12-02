@@ -4,10 +4,12 @@
 // Professors can open every task and read its comments, read-only.
 // Under the comments: the task's history, who added it and who moved it where (FR-29).
 // The person the task is assigned to can hand it in to Review here, with a link to the work (FR-31).
+// The facts at the top say whether the reminder email (FR-19) went out, and when.
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/projects.php';
 require_once __DIR__ . '/includes/tasks.php';
 require_once __DIR__ . '/includes/comments.php';
+require_once __DIR__ . '/includes/reminders.php';
 require_login();
 
 $taskId      = (int) ($_GET['id'] ?? 0);
@@ -114,6 +116,10 @@ require __DIR__ . '/includes/header.php';
             <div>
                 <dt>Due</dt>
                 <dd class="<?= is_overdue($task) ? 'overdue' : '' ?>"><?= e($dueText) ?></dd>
+            </div>
+            <div>
+                <dt>Reminder email</dt>
+                <dd class="reminder-status"><?= e(reminder_status($task)) ?></dd>
             </div>
         </dl>
 

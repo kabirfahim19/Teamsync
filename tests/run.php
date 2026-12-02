@@ -1480,6 +1480,62 @@ test('#75  the invite page is only for members of the project, and the board lin
 });
 
 
+group('Live board (#77)');
+
+db_test('#77  the board version changes when anything on the board changes, and only then', function (PDO $pdo) {
+    $team = make_team($pdo);
+    $pid  = $team['pid'];
+    $v    = fn() => board_version($pdo, $pid);
+
+    $start = $v();
+    check_same(16, strlen($start), 'a short fingerprint');
+    check_same($start, $v(), 'nothing changed');
+
+    $task = add_task($pdo, $pid, $team['minji'], 'Login page', 'todo', day(3));
+    $added = $v();
+    check($added !== $start, 'a new task must change the version');
+
+    move_task($pdo, $task, 'todo', 'in_progress', $team['minji']);
+    $moved = $v();
+    check($moved !== $added, 'a move must change the version');
+
+    $pdo->prepare('UPDATE tasks SET title = ? WHERE task_id = ?')->execute(['Login and sign-up page', $task]);
+    $edited = $v();
+    check($edited !== $moved, 'an edit must change the version');
+
+    add_comment($pdo, $task, $team['alex'], 'Looks good');
+    $commented = $v();
+    check($commented !== $edited, 'a comment must change the version (the card shows the count)');
+
+    join_project($pdo, $pid, add_user($pdo, 'New Member', 'new.member@demo.test'));
+    $joined = $v();
+    check($joined !== $commented, 'a new member must change the version');
+
+    $otherLeader = add_user($pdo, 'Other Leader', 'other.leader@demo.test', 'leader');
+    $other = create_project($pdo, 'Another team', $otherLeader);
+    add_task($pdo, $other['project_id'], $otherLeader, 'Their task', 'todo', null);
+    check_same($joined, $v(), 'another project must not change this version');
+});
+
+test('#77  only logged-in members (and professors, read-only) get a board version, never a stored one', function () {
+    $api = file_get_contents(APP_DIR . '/api/board_version.php');
+    check(str_contains($api, "answer(401,"), 'logged-out visitors must get 401');
+    check(str_contains($api, "answer(403,") && str_contains($api, 'is_project_member('), 'only members of the project');
+    check(str_contains($api, "header('Cache-Control: no-store');"), 'the answer must never come from a cache');
+    check(!str_contains($api, '$_POST'), 'reading the version changes nothing');
+});
+
+test('#77  the board carries its version, and app.js pauses while the tab is hidden or a move is saved', function () {
+    $board = file_get_contents(APP_DIR . '/board.php');
+    check(str_contains($board, 'data-version="<?= e(board_version($pdo, $projectId)) ?>"'), 'board.php must print its version');
+    $js = file_get_contents(APP_DIR . '/assets/js/app.js');
+    check(str_contains($js, "fetch(`api/board_version.php?project="), 'app.js must ask for the version');
+    check(str_contains($js, 'document.hidden'), 'polling must pause in a hidden tab');
+    check(str_contains($js, 'boardBusy++') && str_contains($js, 'boardIsBusy(board)'), 'no redraw in the middle of a move');
+    check((bool) preg_match('/const LIVE_BOARD_SECONDS = (\d+);/', $js, $m) && (int) $m[1] >= 3, 'ask at most every 3 seconds, the free host counts every request');
+});
+
+
 group('Project files');
 
 test('tests/sqlite_schema.sql has the same tables and columns as database/schema.sql', function () {

@@ -45,6 +45,7 @@ Teamsync is a web application where a student team can plan, assign and track it
 | Hand-in with a link: moving a task to Review asks for a link to the work (pull request, Drive file); it is posted as a comment and shown in the leader's approval list. Links in comments are clickable | Team members, Team Leader | #62 |
 | Install as an app: add Teamsync to a phone's home screen or a computer, open it without the browser bar, and see an offline page when there is no connection | Everyone | #68 |
 | Invite with a QR code: the board's "Show QR code" page shows the join link as a big QR code; scanning it opens the join page with the code filled in, and after logging in or signing up the visitor comes back to it | Team Leader, Team Member | #75 |
+| Live board: an open board updates itself every few seconds when someone else adds, moves, edits or comments on a task, without a reload; the changed cards flash once | Everyone | #77 |
 
 
 ## Screenshots
@@ -187,6 +188,7 @@ Teamsync/
 ├── offline.html          The page shown without a connection
 ├── api/
 │   ├── update_task.php   Moves a task; used by the buttons and by drag-and-drop
+│   ├── board_version.php The board's version, so an open board updates itself (#77)
 │   └── send_reminders.php  Sends due email reminders; the dashboard calls it in the background
 ├── config/
 │   └── db.example.php    Database settings (copy to db.php)
@@ -210,7 +212,7 @@ Teamsync/
 ├── assets/
 │   ├── css/style.css
 │   ├── icons/            App icons for phones and computers (192, 512, maskable, iPhone)
-│   └── js/app.js         Delete confirmation, drag-and-drop, hand-in box, sign-up form, reminder call, install button
+│   └── js/app.js         Delete confirmation, drag-and-drop, hand-in box, sign-up form, reminder call, install button, live board
 ├── lib/
 │   ├── PHPMailer/        Sends email over SMTP (LGPL 2.1, unchanged)
 │   └── qrcode/           Makes QR codes (MIT, Kazuhiko Arase, unchanged)

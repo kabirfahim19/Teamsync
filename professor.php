@@ -1,7 +1,9 @@
 <?php
 // Professor dashboard: every team's progress on one page, read-only. Issue #10 (US-08, FR-22 to FR-24)
+// "Last activity" shows when each team last worked on its board; quiet for over a week is marked (#82).
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/reports.php';
+require_once __DIR__ . '/includes/activity.php';
 require_role(['professor']);
 
 // One row per project. Overdue = not done and due date before today.
@@ -24,6 +26,7 @@ foreach ($stmt->fetchAll() as $row) {
     $row['done']     = (int) $row['done'];
     $row['overdue']  = (int) $row['overdue'];
     $row['progress'] = percent($row['done'], $row['total']);
+    $row['last']     = last_activity($pdo, (int) $row['project_id']);
     $teams[] = $row;
 }
 
@@ -73,6 +76,7 @@ require __DIR__ . '/includes/header.php';
                             <th scope="col">Progress</th>
                             <th scope="col" class="num">Tasks done</th>
                             <th scope="col">Overdue</th>
+                            <th scope="col">Last activity</th>
                             <th scope="col"><span class="visually-hidden">Links</span></th>
                         </tr>
                     </thead>
@@ -96,8 +100,17 @@ require __DIR__ . '/includes/header.php';
                                         <span class="muted">None</span>
                                     <?php endif; ?>
                                 </td>
+                                <td>
+                                    <?php if ($t['last'] === null): ?>
+                                        <span class="muted">None yet</span>
+                                    <?php else: ?>
+                                        <time datetime="<?= e(date('c', strtotime($t['last']))) ?>" title="<?= e(date('M j, g:i A', strtotime($t['last']))) ?>"
+                                              class="<?= strtotime($t['last']) < strtotime('-' . ACTIVITY_QUIET_DAYS . ' days') ? 'overdue' : '' ?>"><?= e(time_ago($t['last'])) ?></time>
+                                    <?php endif; ?>
+                                </td>
                                 <td class="row-links">
                                     <a href="board.php?project=<?= (int) $t['project_id'] ?>">Board</a>
+                                    <a href="activity.php?project=<?= (int) $t['project_id'] ?>">Activity</a>
                                     <a href="report.php?project=<?= (int) $t['project_id'] ?>">Report</a>
                                 </td>
                             </tr>

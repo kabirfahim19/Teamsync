@@ -3,6 +3,7 @@
 // A member hands a finished task in to Review; only the leader moves it to Done (FR-30).
 // Each card links to its task page with the comments (FR-28).
 // The board updates itself while it is open (#77): data-version below, api/board_version.php, assets/js/app.js.
+// The Activity button opens the team's activity feed (#82).
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/projects.php';
 require_once __DIR__ . '/includes/tasks.php';
@@ -72,6 +73,7 @@ require __DIR__ . '/includes/header.php';
                 <div class="progress-fill" id="progress-fill" style="width: <?= $progress ?>%"></div>
             </div>
             <div class="head-actions board-actions">
+                <a class="btn btn-secondary btn-inline" href="activity.php?project=<?= $projectId ?>">Activity</a>
                 <a class="btn btn-secondary btn-inline" href="report.php?project=<?= $projectId ?>">Contribution report</a>
                 <?php if ($isLeader): ?>
                     <a class="btn btn-primary btn-inline" href="task_form.php?project=<?= $projectId ?>">+ Add task</a>

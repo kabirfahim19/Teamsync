@@ -49,6 +49,7 @@ Teamsync is a web application where a student team can plan, assign and track it
 | Burndown chart: the contribution report shows the open tasks at the end of each day, from the task history, against an ideal line that reaches 0 on the last due date, with one sentence saying how far ahead or behind the team is | Everyone | #80 |
 | Activity feed: a timeline of who added, moved, handed in, approved and commented on which task, grouped by day, with the counts of the last 7 days and a filter per person; the professor dashboard shows when each team was last active and marks teams quiet for over a week | Everyone | #82 |
 | Dark mode: follows the phone's or computer's setting; the moon / sun button in the top bar switches at once and remembers the choice for a year. A test checks that all text keeps a contrast of at least 4.5 : 1 in both modes (NFR-09) | Everyone | #84 |
+| CSV export for Excel: the contribution report (with each member's hand-ins, approvals, comments and last activity) and the task list, and all teams for the professor. UTF-8, so Korean names show correctly; a value that looks like a formula stays text | Everyone | #86 |
 
 
 ## Screenshots
@@ -186,6 +187,7 @@ Teamsync/
 ├── report.php            Contribution report
 ├── activity.php          Activity feed of one project (#82)
 ├── theme.php             Saves light or dark mode when the browser runs no scripts (#84)
+├── export.php            CSV downloads: members, tasks, all teams (#86)
 ├── professor.php         All teams and when each was last active (professor only)
 ├── favicon.ico           The Teamsync logo in the browser tab
 ├── manifest.json         Name, colours and icons for installing Teamsync as an app
@@ -214,6 +216,7 @@ Teamsync/
 │   ├── burndown.php      Burndown chart: open tasks per day, drawn as SVG (#80)
 │   ├── activity.php      Activity feed from the task history, comments and hand-ins (#82)
 │   ├── theme.php         Light or dark mode: the choice in a cookie (#84)
+│   ├── export.php        The CSV files, safe to open in Excel (#86)
 │   ├── reports.php       Contribution numbers
 │   ├── header.php
 │   └── footer.php

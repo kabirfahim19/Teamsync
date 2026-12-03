@@ -224,12 +224,13 @@ function activity_counts(PDO $pdo, int $projectId, string $since, ?int $userId =
             'approvals' => (int) $row['approvals'], 'comments' => $comments];
 }
 
-// When anyone last added, moved or commented on a task of the project, or null.
-function last_activity(PDO $pdo, int $projectId): ?string
+// When anyone (or one person) last added, moved or commented on a task of the project, or null.
+function last_activity(PDO $pdo, int $projectId, ?int $userId = null): ?string
 {
     $latest = null;
+    $who    = $userId !== null ? ' AND x.user_id = ' . (int) $userId : '';
     foreach (['task_events', 'task_comments'] as $table) {
-        $stmt = $pdo->prepare("SELECT MAX(x.created_at) FROM $table x JOIN tasks t ON t.task_id = x.task_id WHERE t.project_id = ?");
+        $stmt = $pdo->prepare("SELECT MAX(x.created_at) FROM $table x JOIN tasks t ON t.task_id = x.task_id WHERE t.project_id = ?" . $who);
         $stmt->execute([$projectId]);
         $at = $stmt->fetchColumn();
         if ($at && ($latest === null || $at > $latest)) {

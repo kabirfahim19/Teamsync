@@ -15,7 +15,41 @@ document.addEventListener('DOMContentLoaded', () => {
     sendDueReminders();
     initInstallApp();
     initLiveBoard();
+    initThemeToggle();
 });
+
+// Light or dark mode (#84): the button in the top bar switches at once and keeps the choice in the
+// "theme" cookie for a year (includes/theme.php reads it, so the next page comes in the same colors).
+// Without a choice the device's setting decides. Without JavaScript the button posts to theme.php.
+function initThemeToggle() {
+    const form = document.querySelector('[data-theme-form]');
+    if (!form) {
+        return;
+    }
+    const root = document.documentElement;
+    const button = form.querySelector('button');
+    const device = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    const shown = () => root.dataset.theme || (device && device.matches ? 'dark' : 'light');
+    const label = () => {
+        const other = shown() === 'dark' ? 'light' : 'dark';
+        form.elements.theme.value = other;
+        button.setAttribute('aria-label', `Switch to ${other} mode`);
+        button.title = `Switch to ${other} mode`;
+    };
+
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const theme = form.elements.theme.value === 'dark' ? 'dark' : 'light';
+        root.dataset.theme = theme;
+        document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme);
+        document.cookie = `theme=${theme}; path=/; max-age=${365 * 24 * 60 * 60}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+        label();
+    });
+    if (device && device.addEventListener) {
+        device.addEventListener('change', label);   // the device switched (e.g. at night) and no choice was made
+    }
+    label();
+}
 
 // Install Teamsync as an app on a phone or computer (#68).
 // sw.js lets the browser offer "Install" and shows offline.html when there is no connection.

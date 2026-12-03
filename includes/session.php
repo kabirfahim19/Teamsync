@@ -82,16 +82,22 @@ function is_safe_return_page(string $page): bool
         && !preg_match('/^(index|register|logout)\.php/', $page);
 }
 
+// The page of this request, like "board.php?project=3"
+function current_page(): string
+{
+    $uri   = (string) ($_SERVER['REQUEST_URI'] ?? '');
+    $page  = basename((string) parse_url($uri, PHP_URL_PATH));
+    $query = (string) parse_url($uri, PHP_URL_QUERY);
+    return $page . ($query !== '' ? '?' . $query : '');
+}
+
 // Keep the page of this GET request, to open it after the login.
 function remember_return_page(): void
 {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
         return;
     }
-    $uri   = (string) ($_SERVER['REQUEST_URI'] ?? '');
-    $page  = basename((string) parse_url($uri, PHP_URL_PATH));
-    $query = (string) parse_url($uri, PHP_URL_QUERY);
-    $page .= $query !== '' ? '?' . $query : '';
+    $page = current_page();
     if (is_safe_return_page($page)) {
         $_SESSION['return_to'] = $page;
     }

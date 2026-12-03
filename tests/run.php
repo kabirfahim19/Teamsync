@@ -55,6 +55,7 @@ require_once APP_DIR . '/includes/security_headers.php';
 require_once APP_DIR . '/includes/invite.php';
 require_once APP_DIR . '/includes/burndown.php';
 require_once APP_DIR . '/includes/activity.php';
+require_once APP_DIR . '/includes/theme.php';
 
 
 // ======================================================================
@@ -1749,6 +1750,117 @@ test('#82  the activity page lets in members and professors only, and the board 
     check(str_contains(file_get_contents(APP_DIR . '/board.php'), 'href="activity.php?project='), 'the board links to the activity');
     $professor = file_get_contents(APP_DIR . '/professor.php');
     check(str_contains($professor, 'last_activity($pdo') && str_contains($professor, 'href="activity.php?project='), 'the professor sees each team\'s last activity');
+});
+
+
+group('Light and dark mode (#84)');
+
+// The color variables of style.css: ['light' => [...], 'device' => [...], 'chosen' => [...]]
+function theme_blocks(): array
+{
+    $css   = file_get_contents(APP_DIR . '/assets/css/style.css');
+    $vars  = function (string $block): array {
+        preg_match_all('/(--[\w-]+)\s*:\s*([^;]+);/', $block, $m);
+        return array_combine($m[1], array_map('trim', $m[2]));
+    };
+    preg_match('/^:root \{(.*?)^\}/ms', $css, $light);
+    preg_match('/@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \{(.*?)\}\s*\}/s', $css, $device);
+    preg_match('/^:root\[data-theme="dark"\] \{(.*?)^\}/ms', $css, $chosen);
+    return ['light' => $vars($light[1] ?? ''), 'device' => $vars($device[1] ?? ''), 'chosen' => $vars($chosen[1] ?? '')];
+}
+
+// WCAG contrast of two #RRGGBB colors, e.g. 4.5 for normal text
+function contrast(string $a, string $b): float
+{
+    $luminance = function (string $hex): float {
+        $sum = 0;
+        foreach ([0.2126, 0.7152, 0.0722] as $i => $weight) {
+            $c = hexdec(substr(ltrim($hex, '#'), $i * 2, 2)) / 255;
+            $sum += $weight * ($c <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4);
+        }
+        return $sum;
+    };
+    [$hi, $lo] = [max($luminance($a), $luminance($b)), min($luminance($a), $luminance($b))];
+    return ($hi + 0.05) / ($lo + 0.05);
+}
+
+test('#84  dark mode changes only color variables, the same way for the device setting and for the button', function () {
+    $blocks = theme_blocks();
+    check(count($blocks['light']) >= 25, 'could not read the light colors in style.css');
+    check(count($blocks['device']) >= 15, 'no dark colors under @media (prefers-color-scheme: dark) with :root:not([data-theme="light"])');
+    check_same($blocks['device'], $blocks['chosen'], 'the dark colors for the device setting and for data-theme="dark"');
+    check_same([], array_diff(array_keys($blocks['chosen']), array_keys($blocks['light'])), 'dark variables without a light value');
+});
+
+test('#84  text stays readable in both modes: at least 4.5 : 1 against its background (WCAG AA)', function () {
+    $blocks = theme_blocks();
+    $pairs  = [['--navy', '--paper'], ['--navy', '--card'], ['--navy', '--paper-2'], ['--text-soft', '--paper'],
+               ['--text-soft', '--card'], ['--text-soft', '--paper-2'], ['--blue-dark', '--paper'], ['--blue-dark', '--card'],
+               ['--blue-dark', '--success-bg'], ['--on-accent', '--blue'], ['--on-accent', '--blue-hover'],
+               ['--error-text', '--error-bg'], ['--error-text', '--card'], ['--success-text', '--success-bg'],
+               ['--review-text', '--review-bg'], ['--moved-text', '--moved-bg'], ['--on-bar', '--bar'], ['--text-on-navy', '--bar']];
+    foreach (['light' => $blocks['light'], 'dark' => array_merge($blocks['light'], $blocks['chosen'])] as $mode => $colors) {
+        foreach ($pairs as [$text, $background]) {
+            $ratio = contrast($colors[$text] ?? '#000000', $colors[$background] ?? '#000000');
+            check($ratio >= 4.5, sprintf('%s mode: %s on %s is only %.2f : 1', $mode, $text, $background, $ratio));
+        }
+    }
+});
+
+test('#84  the choice is "light" or "dark" from the theme cookie, kept for a year on the whole site', function () {
+    $saved = $_COOKIE;
+    try {
+        $_COOKIE = [];
+        check_same(null, theme_choice(), 'no cookie: the device decides');
+        foreach (['dark' => 'dark', 'light' => 'light', 'blue' => null, '"><script>' => null] as $value => $expected) {
+            $_COOKIE = ['theme' => $value];
+            check_same($expected, theme_choice(), $value);
+        }
+        $_COOKIE = ['theme' => ['dark']];
+        check_same(null, theme_choice(), 'not a string');
+    } finally {
+        $_COOKIE = $saved;
+    }
+    $options = theme_cookie_options(true);
+    check_same(['/', 'Lax', true, false], [$options['path'], $options['samesite'], $options['secure'], $options['httponly']], 'path, SameSite, Secure, HttpOnly');
+    check(abs($options['expires'] - (time() + 365 * 86400)) < 5, 'kept for a year');
+    check_same(false, theme_cookie_options(false)['secure'], 'Secure only on https');
+    check_same('Switch to light mode', theme_button_label('dark'));
+    check_same('Switch to dark mode', theme_button_label(null));
+});
+
+test('#84  every page comes in the chosen mode at once: <html data-theme> from the cookie', function () {
+    $render = function (array $cookie): string {
+        $saved = $_COOKIE;
+        $_COOKIE = $cookie;
+        $authLayout = true;   // the login page: no top bar, so no session is needed
+        $pageTitle  = 'Log in';
+        ob_start();
+        try {
+            include APP_DIR . '/includes/header.php';
+        } finally {
+            $html = ob_get_clean();
+            $_COOKIE = $saved;
+        }
+        return $html;
+    };
+    $dark = $render(['theme' => 'dark']);
+    check(str_contains($dark, '<html lang="en" data-theme="dark">'), 'the dark choice is not on <html>');
+    check(str_contains($dark, '<meta name="color-scheme" content="dark">'), 'form fields and scroll bars must be dark too');
+    $device = $render([]);
+    check(str_contains($device, '<html lang="en">') && str_contains($device, 'content="light dark"'), 'no choice: the device decides');
+    check(!str_contains($render(['theme' => '"><b>x</b>']), '<b>x'), 'a strange cookie value must not get into the page');
+    check((bool) preg_match('#href="assets/css/style\.css\?v=\d+"#', $device), 'style.css?v=... so browsers load the new style sheet after an update');
+});
+
+test('#84  the button switches with JavaScript, and posts to theme.php without it', function () {
+    $header = file_get_contents(APP_DIR . '/includes/header.php');
+    check(str_contains($header, '<form method="post" action="theme.php" class="theme-form" data-theme-form>') && str_contains($header, 'csrf_field()'), 'the button\'s form');
+    $js = file_get_contents(APP_DIR . '/assets/js/app.js');
+    check(str_contains($js, 'initThemeToggle();') && str_contains($js, 'root.dataset.theme = theme;') && str_contains($js, 'document.cookie = `theme=${theme}; path=/;'), 'app.js must switch at once and keep the choice');
+    $page = file_get_contents(APP_DIR . '/theme.php');
+    check(str_contains($page, 'check_csrf();') && str_contains($page, 'in_array($theme, THEMES, true)') && str_contains($page, 'is_safe_return_page($back)'),
+          'theme.php must check the form, accept only light or dark, and go back only to a page of the app');
 });
 
 

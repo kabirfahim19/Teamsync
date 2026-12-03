@@ -1,5 +1,9 @@
 /* Teamsync styles
-   Colors: navy #16213A, paper #F6F5F1, blue #2F5BEA, orange #F08A3C */
+   Colors: navy #16213A, paper #F6F5F1, blue #2F5BEA, orange #F08A3C
+
+   Light and dark mode (#84): every color is a variable below. Dark mode changes the variables only:
+   it follows the device's setting, unless the button in the top bar chose one (data-theme on <html>,
+   from the "theme" cookie). --navy is the text color and --paper the page, in both modes. */
 
 :root {
     --navy: #16213A;
@@ -18,6 +22,81 @@
     --success-bg: #E3E9FC;
     --success-text: #2447C2;
     --radius: 12px;
+
+    --bar: #16213A;            /* top bar and the login page's left side: navy in both modes */
+    --on-bar: #F6F5F1;
+    --on-accent: #F6F5F1;      /* text on blue */
+    --on-orange: #16213A;      /* text on orange */
+    --blue-hover: #2447C2;
+    --field-line: #7A8396;     /* border of inputs */
+    --dash: #9AA3B5;           /* dashed border of an empty column */
+    --review-bg: #ECE7FB;
+    --review-text: #4E35A8;
+    --moved-bg: #FDEBDD;
+    --moved-text: #9A4512;
+    --flash-bg: #FFF1E3;       /* a card someone else changed */
+    --shadow: rgba(22, 33, 58, 0.06);
+    --moon: inline-block;      /* the theme button shows a moon in light mode and a sun in dark mode */
+    --sun: none;
+    color-scheme: light;
+}
+
+/* Dark mode: the device's setting, unless "light" was chosen */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --navy: #E7EBF3;
+        --paper: #0E1420;
+        --paper-2: #1A2232;
+        --card: #151C2B;
+        --line: #2B3549;
+        --text-soft: #A2ADC2;
+        --blue: #3B63E6;
+        --blue-dark: #8EAAFF;
+        --blue-hover: #2F55D4;
+        --error-bg: #3B2317;
+        --error-text: #FFB089;
+        --success-bg: #1B2846;
+        --success-text: #A8BEFF;
+        --field-line: #56627C;
+        --dash: #45516A;
+        --review-bg: #2A2350;
+        --review-text: #C8B8FF;
+        --moved-bg: #3A2718;
+        --moved-text: #FFB27C;
+        --flash-bg: #3B2A18;
+        --shadow: rgba(0, 0, 0, 0.35);
+        --moon: none;
+        --sun: inline-block;
+        color-scheme: dark;
+    }
+}
+
+/* Dark mode chosen with the button */
+:root[data-theme="dark"] {
+    --navy: #E7EBF3;
+    --paper: #0E1420;
+    --paper-2: #1A2232;
+    --card: #151C2B;
+    --line: #2B3549;
+    --text-soft: #A2ADC2;
+    --blue: #3B63E6;
+    --blue-dark: #8EAAFF;
+    --blue-hover: #2F55D4;
+    --error-bg: #3B2317;
+    --error-text: #FFB089;
+    --success-bg: #1B2846;
+    --success-text: #A8BEFF;
+    --field-line: #56627C;
+    --dash: #45516A;
+    --review-bg: #2A2350;
+    --review-text: #C8B8FF;
+    --moved-bg: #3A2718;
+    --moved-text: #FFB27C;
+    --flash-bg: #3B2A18;
+    --shadow: rgba(0, 0, 0, 0.35);
+    --moon: none;
+    --sun: inline-block;
+    color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -66,10 +145,10 @@ a:hover { color: var(--navy); }
     font-weight: 600;
     cursor: pointer;
 }
-.btn-primary { background: var(--blue); color: var(--paper); width: 100%; }
-.btn-primary:hover { background: var(--blue-dark); }
+.btn-primary { background: var(--blue); color: var(--on-accent); width: 100%; }
+.btn-primary:hover { background: var(--blue-hover); }
 .btn-ghost { background: transparent; color: var(--text-on-navy); border: 1.5px solid var(--navy-2); }
-.btn-ghost:hover { color: var(--paper); border-color: var(--text-on-navy); }
+.btn-ghost:hover { color: var(--on-bar); border-color: var(--text-on-navy); }
 
 /* ---------- Brand ---------- */
 
@@ -77,7 +156,7 @@ a:hover { color: var(--navy); }
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    color: var(--paper);
+    color: var(--on-bar);
     text-decoration: none;
     font-family: 'Space Grotesk', Arial, sans-serif;
     font-size: 20px;
@@ -96,8 +175,8 @@ a:hover { color: var(--navy); }
 .auth-intro {
     flex: 1 1 420px;
     padding: 56px;
-    background: var(--navy);
-    color: var(--paper);
+    background: var(--bar);
+    color: var(--on-bar);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -131,7 +210,7 @@ a:hover { color: var(--navy); }
 input, select {
     height: 48px;
     padding: 0 14px;
-    border: 1.5px solid #7A8396;
+    border: 1.5px solid var(--field-line);
     border-radius: 10px;
     background: var(--card);
     color: var(--navy);
@@ -162,11 +241,17 @@ input:focus, select:focus, .btn:focus-visible {
     justify-content: space-between;
     gap: 16px;
     padding: 12px 32px;
-    background: var(--navy);
+    background: var(--bar);
 }
 .topbar-user { display: flex; align-items: center; gap: 16px; }
 .topbar-user form { margin: 0; }
-.user-name { color: var(--paper); font-weight: 600; display: flex; flex-direction: column; line-height: 1.2; }
+
+/* The light / dark mode button (#84) */
+.theme-toggle { width: 44px; padding: 0; }
+.theme-toggle svg { width: 20px; height: 20px; }
+.theme-moon { display: var(--moon); }
+.theme-sun  { display: var(--sun); }
+.user-name { color: var(--on-bar); font-weight: 600; display: flex; flex-direction: column; line-height: 1.2; }
 .user-name small { color: var(--text-on-navy); font-weight: 400; font-size: 12px; }
 
 .container {
@@ -194,7 +279,7 @@ input:focus, select:focus, .btn:focus-visible {
 }
 
 .btn-inline { width: auto; text-decoration: none; }
-.btn-primary.btn-inline:hover { color: var(--paper); }
+.btn-primary.btn-inline:hover { color: var(--on-accent); }
 .btn-secondary { background: transparent; color: var(--navy); border: 1.5px solid var(--navy); }
 .btn-secondary:hover { background: var(--paper-2); color: var(--navy); }
 .head-actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -221,7 +306,7 @@ input:focus, select:focus, .btn:focus-visible {
     padding: 2px 10px;
     border-radius: 999px;
     background: var(--orange);
-    color: var(--navy);
+    color: var(--on-orange);
     font-size: 12px;
     font-weight: 700;
 }
@@ -275,7 +360,7 @@ input:focus, select:focus, .btn:focus-visible {
     color: var(--text-soft);
 }
 .count { font-size: 13px; font-weight: 700; color: var(--text-soft); background: var(--paper); padding: 2px 10px; border-radius: 999px; }
-.column-empty { margin: 0; padding: 16px; text-align: center; color: var(--text-soft); font-size: 14px; border: 1.5px dashed #9AA3B5; border-radius: 12px; }
+.column-empty { margin: 0; padding: 16px; text-align: center; color: var(--text-soft); font-size: 14px; border: 1.5px dashed var(--dash); border-radius: 12px; }
 
 .dot { width: 10px; height: 10px; border-radius: 50%; }
 .dot-todo { background: #7A8396; }
@@ -291,7 +376,7 @@ input:focus, select:focus, .btn:focus-visible {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    box-shadow: 0 1px 2px rgba(22, 33, 58, 0.06);
+    box-shadow: 0 1px 2px var(--shadow);
 }
 .task-card h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.35; }
 .task-top, .task-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -304,7 +389,7 @@ input:focus, select:focus, .btn:focus-visible {
 .badge-medium { background: var(--success-bg); color: var(--blue-dark); }
 .badge-low    { background: var(--paper-2); color: var(--text-soft); }
 .badge-done   { background: var(--success-bg); color: var(--blue-dark); }
-.badge-review { background: #ECE7FB; color: #4E35A8; }
+.badge-review { background: var(--review-bg); color: var(--review-text); }
 
 .avatar {
     width: 28px;
@@ -315,12 +400,12 @@ input:focus, select:focus, .btn:focus-visible {
     justify-content: center;
     font-size: 11px;
     font-weight: 700;
-    color: var(--paper);
+    color: var(--on-accent);
 }
 .avatar-0 { background: var(--blue); }
-.avatar-1 { background: var(--orange); color: var(--navy); }
+.avatar-1 { background: var(--orange); color: var(--on-orange); }
 .avatar-2 { background: #9A4512; }
-.avatar-3 { background: var(--text-soft); }
+.avatar-3 { background: #4A5468; }   /* gray, dark enough for light letters in both modes */
 
 .task-actions { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--paper-2); padding-top: 12px; }
 .task-actions form { margin: 0; }
@@ -351,7 +436,7 @@ a.btn-move { display: inline-flex; align-items: center; text-decoration: none; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #1E9E5A; box-shadow: 0 0 0 3px rgba(30, 158, 90, 0.2); }
 .task-card.card-updated { animation: card-updated 3s ease-out; }
 @keyframes card-updated {
-    from { box-shadow: 0 0 0 3px var(--orange); background: #FFF1E3; }
+    from { box-shadow: 0 0 0 3px var(--orange); background: var(--flash-bg); }
     to   { box-shadow: 0 0 0 0 rgba(240, 138, 60, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -470,7 +555,7 @@ a.btn-move { display: inline-flex; align-items: center; text-decoration: none; }
 textarea {
     min-height: 110px;
     padding: 12px 14px;
-    border: 1.5px solid #7A8396;
+    border: 1.5px solid var(--field-line);
     border-radius: 10px;
     background: var(--card);
     color: var(--navy);
@@ -601,9 +686,9 @@ textarea:focus { outline: 3px solid var(--blue); outline-offset: 2px; }
 }
 .activity-icon { position: relative; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
 .activity-added     { background: var(--paper-2); color: var(--text-soft); }
-.activity-moved     { background: #FDEBDD; color: #9A4512; }
-.activity-handed_in { background: #ECE7FB; color: #4E35A8; }
-.activity-approved  { background: var(--blue); color: var(--paper); }
+.activity-moved     { background: var(--moved-bg); color: var(--moved-text); }
+.activity-handed_in { background: var(--review-bg); color: var(--review-text); }
+.activity-approved  { background: var(--blue); color: var(--on-accent); }
 .activity-sent_back { background: var(--error-bg); color: var(--error-text); }
 .activity-comment   { background: var(--success-bg); color: var(--blue-dark); }
 .activity-body { min-width: 0; }

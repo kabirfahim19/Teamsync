@@ -48,6 +48,7 @@ Teamsync is a web application where a student team can plan, assign and track it
 | Live board: an open board updates itself every few seconds when someone else adds, moves, edits or comments on a task, without a reload; the changed cards flash once | Everyone | #77 |
 | Burndown chart: the contribution report shows the open tasks at the end of each day, from the task history, against an ideal line that reaches 0 on the last due date, with one sentence saying how far ahead or behind the team is | Everyone | #80 |
 | Activity feed: a timeline of who added, moved, handed in, approved and commented on which task, grouped by day, with the counts of the last 7 days and a filter per person; the professor dashboard shows when each team was last active and marks teams quiet for over a week | Everyone | #82 |
+| Dark mode: follows the phone's or computer's setting; the moon / sun button in the top bar switches at once and remembers the choice for a year. A test checks that all text keeps a contrast of at least 4.5 : 1 in both modes (NFR-09) | Everyone | #84 |
 
 
 ## Screenshots
@@ -184,6 +185,7 @@ Teamsync/
 ├── task_form.php         Add, edit or delete a task (leader only)
 ├── report.php            Contribution report
 ├── activity.php          Activity feed of one project (#82)
+├── theme.php             Saves light or dark mode when the browser runs no scripts (#84)
 ├── professor.php         All teams and when each was last active (professor only)
 ├── favicon.ico           The Teamsync logo in the browser tab
 ├── manifest.json         Name, colours and icons for installing Teamsync as an app
@@ -211,6 +213,7 @@ Teamsync/
 │   ├── handins.php       Handing a task in to Review with a link to the work (FR-31)
 │   ├── burndown.php      Burndown chart: open tasks per day, drawn as SVG (#80)
 │   ├── activity.php      Activity feed from the task history, comments and hand-ins (#82)
+│   ├── theme.php         Light or dark mode: the choice in a cookie (#84)
 │   ├── reports.php       Contribution numbers
 │   ├── header.php
 │   └── footer.php

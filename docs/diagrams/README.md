@@ -1,14 +1,17 @@
 # Teamsync diagrams
 
-UML and ER diagrams of Teamsync, matching the code on `main` (Sprint 3, Nov 2026). Requirements, use case descriptions and test cases are in the SRS: [`docs/Teamsync-Requirements-v1.5.pdf`](../Teamsync-Requirements-v1.5.pdf).
+UML and ER diagrams of Teamsync, matching the code on `main` (Sprint 4, Dec 2026). Requirements, use case descriptions and test cases are in the SRS: [`docs/Teamsync-Requirements-v1.6.pdf`](../Teamsync-Requirements-v1.6.pdf). UC-12 and UC-13 are new in Sprint 4; the next version of the SRS describes them.
 
 The class, sequence and ER diagrams are written in [Mermaid](https://mermaid.js.org/), so GitHub draws them from the text below, and a change to a diagram goes through a pull request like a change to the code. PNG copies of every diagram are in this folder for slides and documents.
 
 | Diagram | What it shows | Files |
 |---|---|---|
-| Use case | The 11 use cases, the three user roles and the email service | `use-case.svg`, `use-case.png` |
+| Use case | The 13 use cases, the three user roles and the email service | `use-case.svg`, `use-case.png` |
 | Class | The 7 core classes, their attributes, operations and associations | `class.png` |
 | Sequence | UC-11: a member hands in a task with a link, and the leader approves it | `sequence.png` |
+| Sequence | UC-12: a new member joins with the project's QR code (#75) | `sequence-qr-join.png` |
+| Sequence | Live board: a move on one phone shows up on the others without a reload (#77) | `sequence-live-board.png` |
+| Sequence | UC-13: the burndown chart is worked out from the task history (#80) | `sequence-burndown.png` |
 | ER | The 9 database tables, their keys and relationships | `er.png` |
 
 ## Use case diagram
@@ -17,9 +20,13 @@ The class, sequence and ER diagrams are written in [Mermaid](https://mermaid.js.
 
 A Team Leader can do everything a Team Member can (the generalization arrow), plus create projects, assign tasks and approve finished work. The Professor only reads. Gmail SMTP is the outside system that delivers reminder and password reset emails.
 
+Two dashed arrows came in Sprint 4. **«include»**: the burndown chart (UC-13) is part of the contribution report (UC-07), so everyone who can see the report sees it. **«extend»**: scanning the project's QR code (UC-12) is an optional way into Join a project (UC-03); it fills in the invite code. The live board is not a use case of its own: it changes how UC-05 looks to the rest of the team, so it has a sequence diagram below instead.
+
 ## Class diagram
 
 Each class is one database table, and its operations are PHP functions in `includes/` (for example `Task.moveTo()` is `move_task()` in `includes/tasks.php`). A filled diamond means the part is deleted with its whole.
+
+Sprint 4 added operations, not classes: `Project.inviteLink()` is `invite_link()` in `includes/invite.php`, `Project.boardVersion()` is `board_version()` in `includes/tasks.php`, `Project.burndown()` is `burndown_data()` in `includes/burndown.php`, and `Task.reminderStatus()` is `reminder_status()` in `includes/reminders.php`.
 
 ```mermaid
 classDiagram
@@ -39,6 +46,9 @@ classDiagram
         datetime created_at
         create(title)
         join(inviteCode)
+        inviteLink()
+        boardVersion()
+        burndown(today)
     }
     class Task {
         int task_id
@@ -50,6 +60,7 @@ classDiagram
         moveTo(status)
         handIn(link, note)
         isOverdue()
+        reminderStatus()
     }
     class Comment {
         string body
@@ -133,9 +144,86 @@ sequenceDiagram
     S-->>L: card in Done, progress goes up
 ```
 
+## Sequence diagram: UC-12 join with a QR code (#75)
+
+Any member of a project can open its QR code from the board. The code holds the join link, so a phone camera opens it. Someone who is not logged in yet logs in (or signs up) first and comes back to the same link, because the login keeps it in the session (only pages of Teamsync itself, so the link cannot send anyone to another site).
+
+```mermaid
+sequenceDiagram
+    actor L as Team Leader
+    actor N as New member (phone)
+    participant S as PHP server
+    participant D as MySQL
+    L->>S: Board: Show QR code
+    S->>D: project and its invite code
+    S-->>L: big QR code of join_project.php?code=TS-K7QM
+    Note over L,N: on a projector or phone:<br/>the new member scans<br/>it with the camera
+    N->>S: GET join_project.php?code=TS-K7QM
+    alt not logged in yet
+        S-->>N: log in page, "Log in to join the project you were invited to"
+        Note over S: the join page is<br/>kept in the session
+        N->>S: POST email + password
+        S-->>N: back to join_project.php?code=TS-K7QM
+    end
+    S->>D: find the project by its code
+    S-->>N: "Join Capstone", code filled in
+    N->>S: POST Join project (CSRF token)
+    S->>D: add to project_members
+    S-->>N: dashboard with the new project
+```
+
+## Sequence diagram: live board (#77)
+
+Every open board asks the server for a short version of the board every 5 seconds: a hash of the tasks, their comment counts, the members and the date. Only when it changed does the board fetch itself again and swap in the new columns. A hidden tab does not ask, and a board where someone is dragging a card waits until they are done.
+
+```mermaid
+sequenceDiagram
+    actor A as Member A
+    participant PA as A's board (app.js)
+    participant S as PHP server
+    participant D as MySQL
+    participant PB as B's board (app.js)
+    actor B as Member B
+    loop every 5 seconds while B's page is visible
+        PB->>S: GET api/board_version.php
+        S->>D: tasks, comment counts, members
+        S-->>PB: version 4f2a… (same: nothing to do)
+    end
+    A->>PA: drag a card to In progress
+    PA->>S: POST api/update_task.php
+    S->>D: new status + history line
+    S-->>PA: JSON: saved, new progress
+    PB->>S: GET api/board_version.php (next check)
+    S->>D: tasks, comment counts, members
+    Note over S: sha1 of the tasks,<br/>comments, members<br/>and the date
+    S-->>PB: version 9c01… (changed)
+    PB->>S: GET board.php
+    S-->>PB: the board as HTML
+    PB-->>B: card moves, flashes
+```
+
+## Sequence diagram: UC-13 burndown chart (#80)
+
+The chart needs no new table: it replays the task history (`task_events`, FR-29) day by day. The server draws it as SVG, so the page needs no script.
+
+```mermaid
+sequenceDiagram
+    actor U as Member or Professor
+    participant S as PHP server (report.php)
+    participant D as MySQL
+    U->>S: open Contribution report
+    Note over S: member of the project<br/>or professor?
+    S->>D: tasks: status and due date
+    S->>D: task_events of the project, oldest first
+    D-->>S: every move since each task was added
+    Note over S: for each day: replay<br/>the moves up to that day,<br/>count tasks not in Done
+    Note over S: ideal line: first day's<br/>count down to 0 on<br/>the last due date
+    S-->>U: SVG chart, "2 tasks open today … 1 task behind" and the numbers table
+```
+
 ## ER diagram
 
-The tables as created by [`database/schema.sql`](../../database/schema.sql). `login_attempts` has no foreign key: it is looked up by email (FR-27).
+The tables as created by [`database/schema.sql`](../../database/schema.sql). `login_attempts` has no foreign key: it is looked up by email (FR-27). Sprint 4 added no tables: the QR code is made from `projects.invite_code`, the live board from `tasks`, `task_comments` and `project_members`, and the burndown chart from `task_events`.
 
 ```mermaid
 erDiagram

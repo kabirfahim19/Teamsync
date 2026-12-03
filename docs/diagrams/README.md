@@ -1,18 +1,19 @@
 # Teamsync diagrams
 
-UML and ER diagrams of Teamsync, matching the code on `main` (Sprint 4, Dec 2026). Requirements, use case descriptions and test cases are in the SRS: [`docs/Teamsync-Requirements-v1.6.pdf`](../Teamsync-Requirements-v1.6.pdf). UC-12 to UC-14 are new in Sprint 4; the next version of the SRS describes them.
+UML and ER diagrams of Teamsync, matching the code on `main` (Sprint 4, Dec 2026). Requirements, use case descriptions and test cases are in the SRS: [`docs/Teamsync-Requirements-v1.6.pdf`](../Teamsync-Requirements-v1.6.pdf). UC-12 to UC-15 are new in Sprint 4; the next version of the SRS describes them.
 
 The class, sequence and ER diagrams are written in [Mermaid](https://mermaid.js.org/), so GitHub draws them from the text below, and a change to a diagram goes through a pull request like a change to the code. PNG copies of every diagram are in this folder for slides and documents.
 
 | Diagram | What it shows | Files |
 |---|---|---|
-| Use case | The 14 use cases, the three user roles and the email service | `use-case.svg`, `use-case.png` |
+| Use case | The 15 use cases, the three user roles and the email service | `use-case.svg`, `use-case.png` |
 | Class | The 7 core classes, their attributes, operations and associations | `class.png` |
 | Sequence | UC-11: a member hands in a task with a link, and the leader approves it | `sequence.png` |
 | Sequence | UC-12: a new member joins with the project's QR code (#75) | `sequence-qr-join.png` |
 | Sequence | Live board: a move on one phone shows up on the others without a reload (#77) | `sequence-live-board.png` |
 | Sequence | UC-13: the burndown chart is worked out from the task history (#80) | `sequence-burndown.png` |
 | Sequence | UC-14: the activity feed is put together from the history, comments and hand-ins (#82) | `sequence-activity.png` |
+| Sequence | UC-15: a CSV file is made for Excel (#86) | `sequence-csv.png` |
 | ER | The 9 database tables, their keys and relationships | `er.png` |
 
 ## Use case diagram
@@ -21,13 +22,13 @@ The class, sequence and ER diagrams are written in [Mermaid](https://mermaid.js.
 
 A Team Leader can do everything a Team Member can (the generalization arrow), plus create projects, assign tasks and approve finished work. The Professor only reads. Gmail SMTP is the outside system that delivers reminder and password reset emails.
 
-Two dashed arrows came in Sprint 4. **«include»**: the burndown chart (UC-13) is part of the contribution report (UC-07), so everyone who can see the report sees it. **«extend»**: scanning the project's QR code (UC-12) is an optional way into Join a project (UC-03); it fills in the invite code. UC-14, the activity feed, is for members and the professor, like the report. The live board is not a use case of its own: it changes how UC-05 looks to the rest of the team, so it has a sequence diagram below instead.
+Two dashed arrows came in Sprint 4. **«include»**: the burndown chart (UC-13) is part of the contribution report (UC-07), so everyone who can see the report sees it. **«extend»**: scanning the project's QR code (UC-12) is an optional way into Join a project (UC-03); it fills in the invite code. UC-14, the activity feed, and UC-15, the CSV downloads, are for members and the professor, like the report. The live board is not a use case of its own: it changes how UC-05 looks to the rest of the team, so it has a sequence diagram below instead.
 
 ## Class diagram
 
 Each class is one database table, and its operations are PHP functions in `includes/` (for example `Task.moveTo()` is `move_task()` in `includes/tasks.php`). A filled diamond means the part is deleted with its whole.
 
-Sprint 4 added operations, not classes: `Project.inviteLink()` is `invite_link()` in `includes/invite.php`, `Project.boardVersion()` is `board_version()` in `includes/tasks.php`, `Project.burndown()` is `burndown_data()` in `includes/burndown.php`, `Project.activity()` and `Project.lastActivity()` are `get_activity()` and `last_activity()` in `includes/activity.php`, and `Task.reminderStatus()` is `reminder_status()` in `includes/reminders.php`.
+Sprint 4 added operations, not classes: `Project.inviteLink()` is `invite_link()` in `includes/invite.php`, `Project.boardVersion()` is `board_version()` in `includes/tasks.php`, `Project.burndown()` is `burndown_data()` in `includes/burndown.php`, `Project.activity()` and `Project.lastActivity()` are `get_activity()` and `last_activity()` in `includes/activity.php`, `Project.exportCsv()` is `members_csv()` and `tasks_csv()` in `includes/export.php`, and `Task.reminderStatus()` is `reminder_status()` in `includes/reminders.php`.
 
 ```mermaid
 classDiagram
@@ -52,6 +53,7 @@ classDiagram
         burndown(today)
         activity(limit, member)
         lastActivity()
+        exportCsv(type)
     }
     class Task {
         int task_id
@@ -243,6 +245,26 @@ sequenceDiagram
     Note over S: sort newest first,<br/>group by day
     S->>D: counts of the last 7 days
     S-->>U: timeline with icons, links to the tasks and the counts
+```
+
+## Sequence diagram: UC-15 CSV download (#86)
+
+A member downloads the report or the task list of the project, a professor also all teams. The server checks who is asking, like the pages do, and sends a file that Excel opens directly: UTF-8 with a byte order mark, so Korean names show correctly, and a ' in front of any value that starts like a formula (CSV injection).
+
+```mermaid
+sequenceDiagram
+    actor U as Member or Professor
+    participant B as Browser
+    participant S as PHP server (export.php)
+    participant D as MySQL
+    U->>B: Report: Tasks (CSV)
+    B->>S: GET export.php?project=1&type=tasks
+    Note over S: member of the project<br/>or professor?
+    S->>D: tasks with names, dates,<br/>comments and hand-in links
+    D-->>S: rows
+    Note over S: UTF-8 with BOM, CSV quoting,<br/>' before = + - @ (no formulas)
+    S-->>B: text/csv, attachment, no-store
+    B-->>U: file saved, opens in Excel
 ```
 
 ## ER diagram

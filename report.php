@@ -1,10 +1,12 @@
 <?php
 // Contribution report of one project: tasks done, in progress and to do for each member.
 // Project members and professors can open it. Issue: Contribution report (US-07, FR-20, FR-21)
+// At the top: the burndown chart, open tasks per day against the ideal line (#80).
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/projects.php';
 require_once __DIR__ . '/includes/tasks.php';
 require_once __DIR__ . '/includes/reports.php';
+require_once __DIR__ . '/includes/burndown.php';
 require_login();
 
 $projectId   = (int) ($_GET['project'] ?? 0);
@@ -18,6 +20,7 @@ if (!$project || (!$isProfessor && !is_project_member($pdo, $projectId, $userId)
 }
 
 $report   = get_contribution($pdo, $projectId);
+$burndown = burndown_data($pdo, $projectId);
 $totals   = $report['totals'];
 $leaderId = (int) $project['leader_id'];
 
@@ -57,6 +60,37 @@ require __DIR__ . '/includes/header.php';
             <p class="muted">This project has no tasks yet, so there is nothing to report.</p>
         </section>
     <?php else: ?>
+
+    <?php if ($burndown): ?>
+        <section class="card burndown" aria-labelledby="burndown-title">
+            <h2 id="burndown-title">Burndown</h2>
+            <p class="burndown-summary"><?= e(burndown_summary($burndown)) ?></p>
+            <figure class="burndown-chart">
+                <?= burndown_svg($burndown) ?>
+                <figcaption class="muted small">
+                    Open tasks at the end of each day since <?= e(date('M j', strtotime($burndown['start']))) ?>, from the task history.
+                    Above the dashed ideal line = behind, below it = ahead.
+                </figcaption>
+            </figure>
+            <details class="burndown-numbers">
+                <summary>Numbers per day</summary>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th scope="col">Day</th><th scope="col" class="num">Open tasks</th><th scope="col" class="num">Ideal</th></tr></thead>
+                        <tbody>
+                            <?php foreach ($burndown['remaining'] as $i => $open): ?>
+                                <tr>
+                                    <td><?= e(date('D, M j', strtotime($burndown['dates'][$i]))) ?></td>
+                                    <td class="num"><?= $open ?></td>
+                                    <td class="num"><?= number_format($burndown['ideal'][$i], 1) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        </section>
+    <?php endif; ?>
 
     <section class="card" aria-labelledby="chart-title">
         <div class="chart-head">

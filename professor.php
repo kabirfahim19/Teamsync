@@ -6,32 +6,9 @@ require_once __DIR__ . '/includes/reports.php';
 require_once __DIR__ . '/includes/activity.php';
 require_role(['professor']);
 
-// One row per project. Overdue = not done and due date before today.
-$stmt = $pdo->prepare(
-    "SELECT p.project_id, p.title, u.name AS leader_name,
-            (SELECT COUNT(*) FROM project_members pm WHERE pm.project_id = p.project_id) AS members,
-            (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.project_id) AS total,
-            (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.project_id AND t.status = 'done') AS done,
-            (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.project_id AND t.status NOT IN ('review', 'done')
-                AND t.due_date IS NOT NULL AND t.due_date < ?) AS overdue
-     FROM projects p
-     JOIN users u ON u.user_id = p.leader_id"
-);
-$stmt->execute([date('Y-m-d')]);
-
-$teams = [];
-foreach ($stmt->fetchAll() as $row) {
-    $row['members']  = (int) $row['members'];
-    $row['total']    = (int) $row['total'];
-    $row['done']     = (int) $row['done'];
-    $row['overdue']  = (int) $row['overdue'];
-    $row['progress'] = percent($row['done'], $row['total']);
-    $row['last']     = last_activity($pdo, (int) $row['project_id']);
-    $teams[] = $row;
-}
-
-// Teams furthest behind first, so the professor sees them at the top.
-usort($teams, fn($a, $b) => [$a['progress'], -$a['overdue'], $a['title']] <=> [$b['progress'], -$b['overdue'], $b['title']]);
+// One row per project, teams furthest behind first, so the professor sees them at the top.
+// Overdue = not handed in and due date before today. "Download all teams (CSV)": export.php (#86).
+$teams = get_all_teams($pdo);
 
 $teamCount    = count($teams);
 $avgProgress  = $teamCount ? (int) round(array_sum(array_column($teams, 'progress')) / $teamCount) : 0;
@@ -48,10 +25,13 @@ require __DIR__ . '/includes/header.php';
             <h1>All teams</h1>
             <p class="muted">Every team's progress on one page. Teams furthest behind are listed first.</p>
         </div>
-        <span class="readonly-badge">
-            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-            Read-only access
-        </span>
+        <div class="downloads">
+            <span class="readonly-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                Read-only access
+            </span>
+            <a class="btn btn-secondary btn-inline" href="export.php?type=teams"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>All teams (CSV)</a>
+        </div>
     </div>
 
     <div class="stats">

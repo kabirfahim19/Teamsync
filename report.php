@@ -2,6 +2,7 @@
 // Contribution report of one project: tasks done, in progress and to do for each member.
 // Project members and professors can open it. Issue: Contribution report (US-07, FR-20, FR-21)
 // At the top: the burndown chart, open tasks per day against the ideal line (#80).
+// The Download buttons give the numbers and the task list as CSV files for Excel (export.php, #86).
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/projects.php';
 require_once __DIR__ . '/includes/tasks.php';
@@ -37,15 +38,23 @@ $pageTitle = 'Contribution report';
 require __DIR__ . '/includes/header.php';
 ?>
 <main class="container wide">
-    <p class="eyebrow">
-        <?php if ($isProfessor): ?>
-            <a href="professor.php">← All teams</a>
-        <?php else: ?>
-            <a href="board.php?project=<?= $projectId ?>">← Back to <?= e($project['title']) ?> board</a>
-        <?php endif; ?>
-    </p>
-    <h1>Contribution report</h1>
-    <p class="muted"><?= e($project['title']) ?> · who has finished, handed in, started and still has which tasks</p>
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">
+                <?php if ($isProfessor): ?>
+                    <a href="professor.php">← All teams</a>
+                <?php else: ?>
+                    <a href="board.php?project=<?= $projectId ?>">← Back to <?= e($project['title']) ?> board</a>
+                <?php endif; ?>
+            </p>
+            <h1>Contribution report</h1>
+            <p class="muted"><?= e($project['title']) ?> · who has finished, handed in, started and still has which tasks</p>
+        </div>
+        <div class="downloads" role="group" aria-label="Download as a CSV file for Excel">
+            <a class="btn btn-secondary btn-inline" href="export.php?project=<?= $projectId ?>&amp;type=members"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Members (CSV)</a>
+            <a class="btn btn-secondary btn-inline" href="export.php?project=<?= $projectId ?>&amp;type=tasks"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Tasks (CSV)</a>
+        </div>
+    </div>
 
     <div class="stats">
         <div class="stat"><span class="stat-label">Total tasks</span><span class="stat-value"><?= $totals['total'] ?></span></div>

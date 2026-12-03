@@ -1,5 +1,8 @@
 <?php
 // Contribution report: how many tasks each member has done, is doing and has left. Used by report.php
+// All teams: one row per project for the professor (professor.php). Both are also downloaded as CSV (#86).
+
+require_once __DIR__ . '/activity.php';   // last_activity()
 
 // Returns:
 // [
@@ -66,4 +69,35 @@ function count_row(array $row): array
 function percent(int $part, int $total): int
 {
     return $total > 0 ? (int) round($part / $total * 100) : 0;
+}
+
+// One row per project for the professor, teams furthest behind first:
+// project_id, title, leader_name, members, total, done, overdue (not handed in, due before today), progress, last
+function get_all_teams(PDO $pdo, ?string $today = null): array
+{
+    $stmt = $pdo->prepare(
+        "SELECT p.project_id, p.title, u.name AS leader_name,
+                (SELECT COUNT(*) FROM project_members pm WHERE pm.project_id = p.project_id) AS members,
+                (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.project_id) AS total,
+                (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.project_id AND t.status = 'done') AS done,
+                (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.project_id AND t.status NOT IN ('review', 'done')
+                    AND t.due_date IS NOT NULL AND t.due_date < ?) AS overdue
+         FROM projects p
+         JOIN users u ON u.user_id = p.leader_id"
+    );
+    $stmt->execute([$today ?? date('Y-m-d')]);
+
+    $teams = [];
+    foreach ($stmt->fetchAll() as $row) {
+        $row['project_id'] = (int) $row['project_id'];
+        $row['members']    = (int) $row['members'];
+        $row['total']      = (int) $row['total'];
+        $row['done']       = (int) $row['done'];
+        $row['overdue']    = (int) $row['overdue'];
+        $row['progress']   = percent($row['done'], $row['total']);
+        $row['last']       = last_activity($pdo, $row['project_id']);
+        $teams[] = $row;
+    }
+    usort($teams, fn($a, $b) => [$a['progress'], -$a['overdue'], $a['title']] <=> [$b['progress'], -$b['overdue'], $b['title']]);
+    return $teams;
 }

@@ -56,6 +56,7 @@ require_once APP_DIR . '/includes/invite.php';
 require_once APP_DIR . '/includes/burndown.php';
 require_once APP_DIR . '/includes/activity.php';
 require_once APP_DIR . '/includes/theme.php';
+require_once APP_DIR . '/includes/export.php';
 
 
 // ======================================================================
@@ -1749,7 +1750,94 @@ test('#82  the activity page lets in members and professors only, and the board 
     check(str_contains($page, 'require_login();') && str_contains($page, '(!$isProfessor && !is_project_member($pdo, $projectId, $userId))'), 'the same check as the board');
     check(str_contains(file_get_contents(APP_DIR . '/board.php'), 'href="activity.php?project='), 'the board links to the activity');
     $professor = file_get_contents(APP_DIR . '/professor.php');
-    check(str_contains($professor, 'last_activity($pdo') && str_contains($professor, 'href="activity.php?project='), 'the professor sees each team\'s last activity');
+    check(str_contains($professor, 'get_all_teams($pdo)') && str_contains($professor, "time_ago(\$t['last'])") && str_contains($professor, 'href="activity.php?project='), 'the professor sees each team\'s last activity');
+});
+
+
+group('CSV export (#86)');
+
+test('#86  values are written the CSV way, and a spreadsheet never runs one as a formula', function () {
+    check_same('plain', csv_cell('plain'));
+    check_same('"Kim, Alex"', csv_cell('Kim, Alex'), 'a comma is quoted');
+    check_same('"say ""hi"""', csv_cell('say "hi"'), 'quotes are doubled');
+    check_same("\"two\nlines\"", csv_cell("two\nlines"), 'a line break stays inside the cell');
+    check_same('7', csv_cell(7));
+    check_same('', csv_cell(null));
+    foreach (['=1+1', '+82 10', '-cmd', '@SUM(A1)', "\tx"] as $formula) {
+        check_same("'", csv_cell($formula)[0] === '"' ? csv_cell($formula)[1] : csv_cell($formula)[0], "$formula must start with '");
+    }
+    check_same('"\'=HYPERLINK(""http://x.test"",""click"")"', csv_cell('=HYPERLINK("http://x.test","click")'));
+    $text = csv_text(['Name', 'Done'], [['김민지', 3], ['Alex', 0]]);
+    check(str_starts_with($text, "\xEF\xBB\xBF"), 'UTF-8 byte order mark, so Excel shows Korean letters');
+    check_same("Name,Done\r\n김민지,3\r\nAlex,0\r\n", substr($text, 3), 'lines end with CRLF');
+});
+
+test('#86  file names say the project, what is in it and the day', function () {
+    check_same('teamsync-campus-cafe-order-app-members-2026-12-03.csv', csv_filename('Campus Cafe Order App', 'members', '2026-12-03'));
+    check_same('teamsync-teamsync-se-fall-2026-tasks-2026-12-03.csv', csv_filename('Teamsync (SE Fall 2026)', 'tasks', '2026-12-03'));
+    check_same('teamsync-project-tasks-2026-12-03.csv', csv_filename('캡스톤 프로젝트', 'tasks', '2026-12-03'), 'no Latin letters');
+    $long = csv_filename(str_repeat('Very long name ', 10), 'members', '2026-12-03');
+    check(strlen($long) < 90 && !str_contains($long, '--') && preg_match('/^[a-z0-9.-]+$/', $long), $long);
+});
+
+db_test('#86  the members file: the report numbers, and what each person did on the board', function (PDO $pdo) {
+    $t  = make_team($pdo);
+    $a  = add_task($pdo, $t['pid'], $t['alex'], 'Login page', 'in_progress');
+    move_task($pdo, $a, 'in_progress', 'review', $t['alex'], ['link' => 'https://github.com/team/app/pull/1', 'note' => '']);
+    move_task($pdo, $a, 'review', 'done', $t['leader']);
+    add_task($pdo, $t['pid'], $t['alex'], 'Menu page', 'in_progress');
+    add_task($pdo, $t['pid'], $t['minji'], 'Cart', 'todo');
+    add_task($pdo, $t['pid'], null, 'Logo', 'todo');
+    add_comment($pdo, $a, $t['minji'], 'Nice');
+
+    [$header, $rows] = members_csv($pdo, get_project($pdo, $t['pid']));
+    check_same(['Member', 'Role', 'Done', 'Waiting for approval', 'In progress', 'To do', 'Total', 'Share of done work (%)',
+                'Hand-ins', 'Approvals', 'Comments', 'Last active'], $header);
+    check_same(['Alex Kim', 'Member', 1, 0, 1, 0, 2, 100, 1, 0, 0], array_slice($rows[0], 0, 11), 'Alex: most done first');
+    check_same(date('Y-m-d'), substr((string) $rows[0][11], 0, 10), 'Alex was active today');
+    $byName = array_column($rows, null, 0);
+    check_same(['Leader', 0, 1], [$byName['Yuna Park'][1], $byName['Yuna Park'][8], $byName['Yuna Park'][9]], 'the leader approved one');
+    check_same(1, $byName['Minji Lee'][10], 'Minji commented once');
+    check_same(['Unassigned', null, 0, 0, 0, 1, 1], array_slice($byName['Unassigned'], 0, 7));
+    check_same(['All tasks', null, 1, 0, 1, 2, 4, 100], array_slice(end($rows), 0, 8));
+});
+
+db_test('#86  the tasks file: every task with its column, dates, comments and hand-in link', function (PDO $pdo) {
+    $t    = make_team($pdo);
+    $done = add_task($pdo, $t['pid'], $t['alex'], 'Login page', 'in_progress', day(3), 'high');
+    add_task_event($pdo, $done, $t['leader'], null, 'in_progress');
+    move_task($pdo, $done, 'in_progress', 'review', $t['alex'], ['link' => 'https://github.com/team/app/pull/1', 'note' => 'Done']);
+    move_task($pdo, $done, 'review', 'done', $t['leader']);
+    $late = add_task($pdo, $t['pid'], null, '=cmd|"/c calc"!A1', 'todo', day(-2), 'low');
+
+    [$header, $rows] = tasks_csv($pdo, get_project($pdo, $t['pid']));
+    check_same(['Task', 'Title', 'Column', 'Priority', 'Assigned to', 'Due date', 'Overdue', 'Added on', 'Finished on', 'Comments', 'Hand-in link'], $header);
+    check_same(['#' . $done, 'Login page', 'Done', 'High', 'Alex Kim', day(3), 'No', day(0), day(0), 1, 'https://github.com/team/app/pull/1'], $rows[0]);
+    check_same(['#' . $late, '=cmd|"/c calc"!A1', 'To Do', 'Low', 'Unassigned', day(-2), 'Yes', null, null, 0, null], $rows[1]);
+    check(str_contains(csv_text($header, $rows), "\"'=cmd|\"\"/c calc\"\"!A1\""), 'the formula-like title is text in the file');
+});
+
+db_test('#86  the professor\'s file has the same teams, in the same order, as the All teams page', function (PDO $pdo) {
+    $t = make_team($pdo);
+    add_task($pdo, $t['pid'], $t['alex'], 'Login page', 'done');
+    add_task($pdo, $t['pid'], $t['alex'], 'Menu page', 'todo', day(-1));
+    $other = create_project($pdo, 'Library Seat Finder', add_user($pdo, 'Other Leader', 'other@demo.test', 'leader'));
+
+    [$header, $rows] = teams_csv($pdo);
+    check_same(['Project', 'Leader', 'Members', 'Tasks', 'Done', 'Progress (%)', 'Overdue tasks', 'Last activity'], $header);
+    check_same([['Library Seat Finder', 'Other Leader', 1, 0, 0, 0, 0, null],
+                ['Campus Cafe Order App', 'Yuna Park', 3, 2, 1, 50, 1, null]], $rows, 'furthest behind first');
+    check_same(array_column(get_all_teams($pdo), 'title'), array_column($rows, 0));
+});
+
+test('#86  downloads check who is asking, like the pages, and are not kept by browsers', function () {
+    $page = file_get_contents(APP_DIR . '/export.php');
+    check(str_contains($page, 'require_login();'), 'log in first');
+    check(str_contains($page, "if (\$type === 'teams') {\n    if (!\$isProfessor) {"), 'all teams: professors only');
+    check(str_contains($page, '(!$isProfessor && !is_project_member($pdo, $projectId, $userId))'), 'a project: its members and professors');
+    check(str_contains($page, "header('Content-Disposition: attachment; filename=\"' . \$filename . '\"');") && str_contains($page, "header('Cache-Control: no-store, private');"), 'a download that is not kept');
+    check(str_contains(file_get_contents(APP_DIR . '/report.php'), 'href="export.php?project=<?= $projectId ?>&amp;type=members"'), 'the report links to the members file');
+    check(str_contains(file_get_contents(APP_DIR . '/professor.php'), 'href="export.php?type=teams"'), 'the professor page links to the teams file');
 });
 
 

@@ -53,6 +53,7 @@ require_once APP_DIR . '/includes/comments.php';
 require_once APP_DIR . '/includes/session.php';
 require_once APP_DIR . '/includes/security_headers.php';
 require_once APP_DIR . '/includes/invite.php';
+require_once APP_DIR . '/includes/burndown.php';
 
 
 // ======================================================================
@@ -1533,6 +1534,84 @@ test('#77  the board carries its version, and app.js pauses while the tab is hid
     check(str_contains($js, 'document.hidden'), 'polling must pause in a hidden tab');
     check(str_contains($js, 'boardBusy++') && str_contains($js, 'boardIsBusy(board)'), 'no redraw in the middle of a move');
     check((bool) preg_match('/const LIVE_BOARD_SECONDS = (\d+);/', $js, $m) && (int) $m[1] >= 3, 'ask at most every 3 seconds, the free host counts every request');
+});
+
+
+group('Burndown chart (#80)');
+
+// A task event on a given day, as the history stores it.
+function add_event_on(PDO $pdo, int $taskId, ?string $from, string $to, string $day): void
+{
+    $pdo->prepare('INSERT INTO task_events (task_id, user_id, from_status, to_status, created_at) VALUES (?, NULL, ?, ?, ?)')
+        ->execute([$taskId, $from, $to, $day . ' 12:00:00']);
+}
+
+db_test('#80  open tasks per day come from the task history, and the ideal line falls to 0 on the last due date', function (PDO $pdo) {
+    $team  = make_team($pdo);
+    $pid   = $team['pid'];
+    $today = '2026-12-03';
+    $a = add_task($pdo, $pid, $team['alex'], 'A', 'done', '2026-12-01');
+    $b = add_task($pdo, $pid, $team['minji'], 'B', 'in_progress', '2026-12-05');
+    $c = add_task($pdo, $pid, $team['minji'], 'C', 'todo', null);
+    add_event_on($pdo, $a, null, 'todo', '2026-11-29');
+    add_event_on($pdo, $b, null, 'todo', '2026-11-29');
+    add_event_on($pdo, $a, 'todo', 'done', '2026-12-01');
+    add_event_on($pdo, $b, 'todo', 'done', '2026-12-01');
+    add_event_on($pdo, $b, 'done', 'in_progress', '2026-12-02');   // reopened: open again
+    add_event_on($pdo, $c, null, 'todo', '2026-12-02');            // added later: more work
+
+    $data = burndown_data($pdo, $pid, $today);
+    check_same('2026-11-29', $data['start'], 'the first day = the oldest history');
+    check_same('2026-12-05', $data['end'], 'the ideal line ends on the last due date of an open task');
+    check_same(['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'], $data['dates']);
+    check_same([2, 2, 0, 2, 2], $data['remaining'], 'open tasks at the end of Nov 29 .. Dec 3');
+    check_same(2.0, (float) $data['ideal'][0], 'the ideal line starts at the first day');
+    check_same(0.0, (float) end($data['ideal']), 'and reaches 0 on the end date');
+    check_same('2 tasks open today; the ideal line reaches 0 on Dec 5, so the team is 1 task behind.', burndown_summary($data));
+});
+
+db_test('#80  tasks without history count as they are now; no history at all = no chart', function (PDO $pdo) {
+    $team = make_team($pdo);
+    $pid  = $team['pid'];
+    check_same(null, burndown_data($pdo, $pid, '2026-12-03'), 'no tasks');
+    add_task($pdo, $pid, $team['alex'], 'Old and done', 'done', null);
+    add_task($pdo, $pid, $team['alex'], 'Old and open', 'todo', null);
+    check_same(null, burndown_data($pdo, $pid, '2026-12-03'), 'no history yet');
+
+    $new = add_task($pdo, $pid, $team['minji'], 'New', 'todo', null);
+    add_event_on($pdo, $new, null, 'todo', '2026-12-02');
+    $data = burndown_data($pdo, $pid, '2026-12-03');
+    check_same([2, 2], $data['remaining'], 'the old open task and the new one; the old done task never counts');
+    check_same('2026-12-03', $data['end'], 'no due dates ahead: the ideal line ends today');
+});
+
+db_test('#80  the chart shows at most the last 60 days, and only this project', function (PDO $pdo) {
+    $team = make_team($pdo);
+    $task = add_task($pdo, $team['pid'], $team['alex'], 'Long ago', 'todo', null);
+    add_event_on($pdo, $task, null, 'todo', '2026-06-01');
+    $otherLeader = add_user($pdo, 'Other Leader', 'other.leader@demo.test', 'leader');
+    $other = create_project($pdo, 'Another team', $otherLeader);
+    $theirs = add_task($pdo, $other['project_id'], $otherLeader, 'Theirs', 'todo', null);
+    add_event_on($pdo, $theirs, null, 'todo', '2026-12-01');
+
+    $data = burndown_data($pdo, $team['pid'], '2026-12-03');
+    check_same('2026-10-05', $data['start'], '60 days up to Dec 3');
+    check_same(60, count($data['remaining']));
+    check_same([1], array_values(array_unique($data['remaining'])), 'the other project is not counted');
+});
+
+test('#80  the chart is an SVG with both lines, a summary for screen readers and no script', function () {
+    $data = ['start' => '2026-11-29', 'end' => '2026-12-05', 'today' => '2026-12-03',
+             'dates' => ['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'],
+             'remaining' => [2, 2, 0, 2, 2], 'ideal' => [2.0, 1.67, 1.33, 1.0, 0.67, 0.33, 0.0]];
+    $svg = burndown_svg($data);
+    check(str_starts_with($svg, '<svg') && str_ends_with($svg, '</svg>'), 'not an SVG');
+    check(str_contains($svg, 'aria-label="Burndown chart. 2 tasks open today; the ideal line reaches 0 on Dec 5, so the team is 1 task behind."'), 'the summary is missing');
+    check((bool) preg_match('/class="bd-actual" points="([^"]+)"/', $svg, $m) && count(explode(' ', $m[1])) === 5, 'one point per day up to today');
+    check((bool) preg_match('/class="bd-ideal" points="([^"]+)"/', $svg, $m) && count(explode(' ', $m[1])) === 7, 'the ideal line runs to the end date');
+    check(str_contains($svg, '>Today</text>'), 'today is marked when the ideal line goes on after it');
+    check(!preg_match('/<script|\son[a-z]+=/i', $svg), 'no script in the chart');
+    check(str_contains(file_get_contents(APP_DIR . '/report.php'), 'burndown_svg($burndown)'), 'the report must show the chart');
 });
 
 

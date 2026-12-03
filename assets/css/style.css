@@ -365,6 +365,22 @@ a.btn-move { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* ---------- Contribution report ---------- */
 
+/* Burndown chart on the report (#80): drawn as SVG on the server */
+.burndown h2 { margin-bottom: 4px; }
+.burndown-summary { margin: 0 0 12px; font-weight: 600; }
+.burndown-chart { margin: 0; overflow-x: auto; direction: rtl; }   /* on a phone the chart scrolls, starting at today */
+.burndown-chart > * { direction: ltr; }
+.burndown-chart svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.bd-grid   { stroke: var(--line); stroke-width: 1; }
+.bd-axis   { fill: var(--text-soft); font-size: 12px; }
+.bd-ideal  { fill: none; stroke: var(--text-soft); stroke-width: 2; stroke-dasharray: 6 5; }
+.bd-actual { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.bd-dot    { fill: var(--blue); }
+.bd-today  { stroke: var(--orange); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.bd-label  { fill: var(--navy); font-size: 13px; font-weight: 700; }
+.burndown-numbers { margin-top: 12px; }
+.burndown-numbers summary { cursor: pointer; font-weight: 600; }
+
 .stats { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
 .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 6px; }
 .stat-label { font-size: 14px; font-weight: 600; color: var(--text-soft); }

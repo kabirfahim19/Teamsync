@@ -46,6 +46,7 @@ Teamsync is a web application where a student team can plan, assign and track it
 | Install as an app: add Teamsync to a phone's home screen or a computer, open it without the browser bar, and see an offline page when there is no connection | Everyone | #68 |
 | Invite with a QR code: the board's "Show QR code" page shows the join link as a big QR code; scanning it opens the join page with the code filled in, and after logging in or signing up the visitor comes back to it | Team Leader, Team Member | #75 |
 | Live board: an open board updates itself every few seconds when someone else adds, moves, edits or comments on a task, without a reload; the changed cards flash once | Everyone | #77 |
+| Burndown chart: the contribution report shows the open tasks at the end of each day, from the task history, against an ideal line that reaches 0 on the last due date, with one sentence saying how far ahead or behind the team is | Everyone | #80 |
 
 
 ## Screenshots
@@ -206,6 +207,7 @@ Teamsync/
 │   ├── comments.php      Task comments (FR-28), clickable links
 │   ├── history.php       Task history: who moved a task, and when (FR-29)
 │   ├── handins.php       Handing a task in to Review with a link to the work (FR-31)
+│   ├── burndown.php      Burndown chart: open tasks per day, drawn as SVG (#80)
 │   ├── reports.php       Contribution numbers
 │   ├── header.php
 │   └── footer.php

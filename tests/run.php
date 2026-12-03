@@ -54,6 +54,7 @@ require_once APP_DIR . '/includes/session.php';
 require_once APP_DIR . '/includes/security_headers.php';
 require_once APP_DIR . '/includes/invite.php';
 require_once APP_DIR . '/includes/burndown.php';
+require_once APP_DIR . '/includes/activity.php';
 
 
 // ======================================================================
@@ -1612,6 +1613,142 @@ test('#80  the chart is an SVG with both lines, a summary for screen readers and
     check(str_contains($svg, '>Today</text>'), 'today is marked when the ideal line goes on after it');
     check(!preg_match('/<script|\son[a-z]+=/i', $svg), 'no script in the chart');
     check(str_contains(file_get_contents(APP_DIR . '/report.php'), 'burndown_svg($burndown)'), 'the report must show the chart');
+});
+
+
+group('Activity feed (#82)');
+
+// Moves the newest row of each table back in time, as if it had been saved $minutes ago.
+function happened_ago(PDO $pdo, int $minutes, array $tables = ['task_events']): void
+{
+    $ids = ['task_events' => 'event_id', 'task_comments' => 'comment_id', 'task_handins' => 'handin_id'];
+    foreach ($tables as $table) {
+        $pdo->prepare("UPDATE $table SET created_at = ? WHERE {$ids[$table]} = (SELECT MAX({$ids[$table]}) FROM $table)")
+            ->execute([minutes_ago($minutes)]);
+    }
+}
+
+// The sentences of the feed as plain text, newest first
+function feed_texts(array $items): array
+{
+    return array_map(fn(array $item) => html_entity_decode(strip_tags(activity_html($item))), $items);
+}
+
+db_test('#82  the feed shows adds, moves, comments, hand-ins and approvals, newest first, one line per hand-in', function (PDO $pdo) {
+    $t  = make_team($pdo);
+    $id = add_task($pdo, $t['pid'], $t['alex'], 'Menu page');
+    add_task_event($pdo, $id, $t['leader'], null, 'todo');
+    happened_ago($pdo, 60);
+    move_task($pdo, $id, 'todo', 'in_progress', $t['alex']);
+    happened_ago($pdo, 50);
+    add_comment($pdo, $id, $t['minji'], "Looks good,\n\nadd the prices too");
+    happened_ago($pdo, 40, ['task_comments']);
+    move_task($pdo, $id, 'in_progress', 'review', $t['alex'], ['link' => 'https://www.github.com/team/app/pull/3', 'note' => 'Menu done']);
+    happened_ago($pdo, 30, ['task_events', 'task_comments', 'task_handins']);
+    move_task($pdo, $id, 'review', 'done', $t['leader']);
+    happened_ago($pdo, 10);
+
+    $feed = get_activity($pdo, $t['pid']);
+    check_same(['approved', 'handed_in', 'comment', 'moved', 'added'], array_column($feed['items'], 'kind'), 'kinds');
+    check_same([
+        'Yuna Park approved Menu page',
+        'Alex Kim handed in Menu page for review · github.com',
+        'Minji Lee commented on Menu page',
+        'Alex Kim moved Menu page from To Do to In Progress',
+        'Yuna Park added Menu page',
+    ], feed_texts($feed['items']), 'sentences');
+    check_same('Menu done', $feed['items'][1]['text'], 'the hand-in note goes with the hand-in');
+    check_same('Looks good, add the prices too', activity_excerpt($feed['items'][2]['text']), 'the comment on one line');
+    check(str_contains(activity_html($feed['items'][1]), 'href="https://www.github.com/team/app/pull/3" rel="noopener noreferrer nofollow"'), 'the link to the work');
+    check(str_contains(activity_html($feed['items'][2]), 'href="task.php?id=' . $id . '#comments"'), 'a comment opens the comments of the task');
+    check_same(false, $feed['more'], 'nothing older');
+});
+
+db_test('#82  one person\'s activity, only this project, and "Show older activity" when there is more', function (PDO $pdo) {
+    $t     = make_team($pdo);
+    $other = create_project($pdo, 'Library Seat Finder', add_user($pdo, 'Other Leader', 'other@demo.test', 'leader'));
+    $mine  = add_task($pdo, $t['pid'], $t['alex'], 'Login page');
+    $theirs = add_task($pdo, $other['project_id'], null, 'Seat map');
+    add_task_event($pdo, $theirs, $t['leader'], null, 'todo');
+    add_task_event($pdo, $mine, $t['leader'], null, 'todo');
+    happened_ago($pdo, 9);
+    foreach ([8 => ['todo', 'in_progress'], 7 => ['in_progress', 'todo'], 6 => ['todo', 'in_progress']] as $ago => [$from, $to]) {
+        move_task($pdo, $mine, $from, $to, $t['alex']);
+        happened_ago($pdo, $ago);
+    }
+    add_comment($pdo, $mine, $t['minji'], 'Need help?');
+
+    $all = get_activity($pdo, $t['pid']);
+    check_same(5, count($all['items']), 'the task of the other project is not in this feed');
+    check(!in_array('Seat map', array_column($all['items'], 'task'), true), 'other project');
+    $alex = get_activity($pdo, $t['pid'], ACTIVITY_PAGE, $t['alex']);
+    check_same([$t['alex']], array_values(array_unique(array_column($alex['items'], 'user_id'))), 'only Alex');
+    check_same(3, count($alex['items']), 'Alex moved the task three times');
+    $page = get_activity($pdo, $t['pid'], 2);
+    check_same(['comment', 'moved'], array_column($page['items'], 'kind'), 'the newest two');
+    check_same(true, $page['more'], 'older items exist');
+});
+
+db_test('#82  sent back, a deleted account, a hand-in without a note, and names are escaped', function (PDO $pdo) {
+    $t  = make_team($pdo);
+    $id = add_task($pdo, $t['pid'], $t['alex'], '<b>Cart</b> & checkout');
+    $pdo->prepare('INSERT INTO task_events (task_id, user_id, from_status, to_status, created_at) VALUES (?, NULL, NULL, ?, ?)')
+        ->execute([$id, 'todo', minutes_ago(30)]);
+    move_task($pdo, $id, 'todo', 'review', $t['alex'], ['link' => 'https://drive.google.com/file/d/abc', 'note' => '']);
+    happened_ago($pdo, 20, ['task_events', 'task_comments', 'task_handins']);
+    move_task($pdo, $id, 'review', 'in_progress', $t['leader']);
+
+    $items = get_activity($pdo, $t['pid'])['items'];
+    check_same([
+        'Yuna Park sent <b>Cart</b> & checkout back to In Progress',
+        'Alex Kim handed in <b>Cart</b> & checkout for review · drive.google.com',
+        'A deleted account added <b>Cart</b> & checkout',
+    ], feed_texts($items));
+    check_same(null, $items[1]['text'], 'no note: the default "Ready for review." is not shown');
+    check(str_contains(activity_html($items[0]), '&lt;b&gt;Cart&lt;/b&gt; &amp; checkout'), 'the task title is escaped');
+    check(str_contains(activity_icon('approved'), '<svg') && !preg_match('/<script|\son[a-z]+=/i', activity_icon('comment')), 'icons are plain SVG');
+});
+
+db_test('#82  counts of the last 7 days, and when the team was last active', function (PDO $pdo) {
+    $t  = make_team($pdo);
+    check_same(null, last_activity($pdo, $t['pid']), 'no activity yet');
+    $id = add_task($pdo, $t['pid'], $t['alex'], 'Order history');
+    move_task($pdo, $id, 'todo', 'in_progress', $t['alex']);
+    happened_ago($pdo, 60 * 24 * 10);   // 10 days ago: outside the week
+    move_task($pdo, $id, 'in_progress', 'review', $t['alex'], ['link' => 'https://github.com/team/app/pull/9', 'note' => 'Done']);
+    happened_ago($pdo, 120, ['task_events', 'task_comments', 'task_handins']);
+    move_task($pdo, $id, 'review', 'done', $t['leader']);
+    happened_ago($pdo, 90);
+    add_comment($pdo, $id, $t['minji'], 'Nice work');
+    happened_ago($pdo, 30, ['task_comments']);
+
+    $since = (new DateTime('today'))->modify('-' . (ACTIVITY_DAYS - 1) . ' days')->format('Y-m-d 00:00:00');
+    check_same(['moves' => 2, 'handins' => 1, 'approvals' => 1, 'comments' => 1], activity_counts($pdo, $t['pid'], $since), 'the team');
+    check_same(['moves' => 1, 'handins' => 1, 'approvals' => 0, 'comments' => 0], activity_counts($pdo, $t['pid'], $since, $t['alex']), 'Alex');
+    check_same(minutes_ago(30), last_activity($pdo, $t['pid']), 'the newest comment');
+});
+
+test('#82  days and times read the way people say them', function () {
+    check_same('Today', activity_day_label('2026-12-03', '2026-12-03'));
+    check_same('Yesterday', activity_day_label('2026-12-02', '2026-12-03'));
+    check_same('Tuesday, Dec 1', activity_day_label('2026-12-01', '2026-12-03'));
+    check_same('Dec 30, 2025', activity_day_label('2025-12-30', '2026-01-02'));
+    $now = '2026-12-03 15:00:00';
+    check_same('just now', time_ago('2026-12-03 14:59:30', $now));
+    check_same('1 minute ago', time_ago('2026-12-03 14:59:00', $now));
+    check_same('3 hours ago', time_ago('2026-12-03 11:30:00', $now));
+    check_same('1 day ago', time_ago('2026-12-02 10:00:00', $now));
+    check_same('12 days ago', time_ago('2026-11-21 15:00:00', $now));
+    check_same('on Oct 24', time_ago('2026-10-24 15:00:00', $now));
+    check_same('abc…', activity_excerpt("abc d", 4));
+});
+
+test('#82  the activity page lets in members and professors only, and the board and professor page link to it', function () {
+    $page = file_get_contents(APP_DIR . '/activity.php');
+    check(str_contains($page, 'require_login();') && str_contains($page, '(!$isProfessor && !is_project_member($pdo, $projectId, $userId))'), 'the same check as the board');
+    check(str_contains(file_get_contents(APP_DIR . '/board.php'), 'href="activity.php?project='), 'the board links to the activity');
+    $professor = file_get_contents(APP_DIR . '/professor.php');
+    check(str_contains($professor, 'last_activity($pdo') && str_contains($professor, 'href="activity.php?project='), 'the professor sees each team\'s last activity');
 });
 
 

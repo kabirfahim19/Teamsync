@@ -47,6 +47,7 @@ Teamsync is a web application where a student team can plan, assign and track it
 | Invite with a QR code: the board's "Show QR code" page shows the join link as a big QR code; scanning it opens the join page with the code filled in, and after logging in or signing up the visitor comes back to it | Team Leader, Team Member | #75 |
 | Live board: an open board updates itself every few seconds when someone else adds, moves, edits or comments on a task, without a reload; the changed cards flash once | Everyone | #77 |
 | Burndown chart: the contribution report shows the open tasks at the end of each day, from the task history, against an ideal line that reaches 0 on the last due date, with one sentence saying how far ahead or behind the team is | Everyone | #80 |
+| Activity feed: a timeline of who added, moved, handed in, approved and commented on which task, grouped by day, with the counts of the last 7 days and a filter per person; the professor dashboard shows when each team was last active and marks teams quiet for over a week | Everyone | #82 |
 
 
 ## Screenshots
@@ -182,7 +183,8 @@ Teamsync/
 ├── task.php              One task and its comments
 ├── task_form.php         Add, edit or delete a task (leader only)
 ├── report.php            Contribution report
-├── professor.php         All teams (professor only)
+├── activity.php          Activity feed of one project (#82)
+├── professor.php         All teams and when each was last active (professor only)
 ├── favicon.ico           The Teamsync logo in the browser tab
 ├── manifest.json         Name, colours and icons for installing Teamsync as an app
 ├── sw.js                 Service worker: shows offline.html when there is no connection, never keeps team data
@@ -208,6 +210,7 @@ Teamsync/
 │   ├── history.php       Task history: who moved a task, and when (FR-29)
 │   ├── handins.php       Handing a task in to Review with a link to the work (FR-31)
 │   ├── burndown.php      Burndown chart: open tasks per day, drawn as SVG (#80)
+│   ├── activity.php      Activity feed from the task history, comments and hand-ins (#82)
 │   ├── reports.php       Contribution numbers
 │   ├── header.php
 │   └── footer.php

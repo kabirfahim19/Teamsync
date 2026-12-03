@@ -565,6 +565,67 @@ textarea:focus { outline: 3px solid var(--blue); outline-offset: 2px; }
 .history-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .history-list .dot { flex: none; align-self: center; }
 
+/* Activity feed (#82): who did what on the board, newest first */
+.activity-page { max-width: 880px; }
+.activity-people { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.activity-people a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 4px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--navy);
+    text-decoration: none;
+}
+.activity-people a:has(.avatar) { padding-left: 5px; }
+.activity-people a:hover { border-color: var(--navy); }
+.activity-people a[aria-current="page"] { background: var(--navy); border-color: var(--navy); color: var(--paper); }
+.activity-people small { font-size: 12px; font-weight: 500; opacity: 0.8; }
+.activity-week { margin: 28px 0 0; font-size: 18px; }
+.activity-stats { margin-top: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.activity-day { margin: 28px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-soft); }
+.activity-day:first-child { margin-top: 0; }
+.activity-list { list-style: none; margin: 0; padding: 0; }
+.activity-item { position: relative; display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; padding: 10px 0; }
+.activity-item:not(:last-child)::before {   /* the line from one icon to the next */
+    content: "";
+    position: absolute;
+    left: 15px;
+    top: 42px;
+    bottom: -10px;
+    width: 2px;
+    background: var(--paper-2);
+}
+.activity-icon { position: relative; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+.activity-added     { background: var(--paper-2); color: var(--text-soft); }
+.activity-moved     { background: #FDEBDD; color: #9A4512; }
+.activity-handed_in { background: #ECE7FB; color: #4E35A8; }
+.activity-approved  { background: var(--blue); color: var(--paper); }
+.activity-sent_back { background: var(--error-bg); color: var(--error-text); }
+.activity-comment   { background: var(--success-bg); color: var(--blue-dark); }
+.activity-body { min-width: 0; }
+.activity-text { margin: 4px 0 0; overflow-wrap: anywhere; }
+.activity-column { font-weight: 600; }
+.activity-quote {
+    margin: 6px 0 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--line);
+    border-radius: 0 8px 8px 0;
+    background: var(--paper);
+    color: var(--text-soft);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+.activity-time { margin-top: 6px; font-size: 13px; color: var(--text-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.activity-more { margin: 20px 0 0; text-align: center; }
+@media (max-width: 600px) {
+    .activity-item { grid-template-columns: 32px 1fr; row-gap: 2px; }
+    .activity-time { grid-column: 2; margin-top: 0; }
+}
+
 /* Leader's list of tasks to approve (FR-30) */
 .approvals { margin-bottom: 24px; }
 .approvals .due-title { color: inherit; }

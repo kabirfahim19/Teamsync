@@ -1,17 +1,18 @@
 # Teamsync diagrams
 
-UML and ER diagrams of Teamsync, matching the code on `main` (Sprint 4, Dec 2026). Requirements, use case descriptions and test cases are in the SRS: [`docs/Teamsync-Requirements-v1.6.pdf`](../Teamsync-Requirements-v1.6.pdf). UC-12 and UC-13 are new in Sprint 4; the next version of the SRS describes them.
+UML and ER diagrams of Teamsync, matching the code on `main` (Sprint 4, Dec 2026). Requirements, use case descriptions and test cases are in the SRS: [`docs/Teamsync-Requirements-v1.6.pdf`](../Teamsync-Requirements-v1.6.pdf). UC-12 to UC-14 are new in Sprint 4; the next version of the SRS describes them.
 
 The class, sequence and ER diagrams are written in [Mermaid](https://mermaid.js.org/), so GitHub draws them from the text below, and a change to a diagram goes through a pull request like a change to the code. PNG copies of every diagram are in this folder for slides and documents.
 
 | Diagram | What it shows | Files |
 |---|---|---|
-| Use case | The 13 use cases, the three user roles and the email service | `use-case.svg`, `use-case.png` |
+| Use case | The 14 use cases, the three user roles and the email service | `use-case.svg`, `use-case.png` |
 | Class | The 7 core classes, their attributes, operations and associations | `class.png` |
 | Sequence | UC-11: a member hands in a task with a link, and the leader approves it | `sequence.png` |
 | Sequence | UC-12: a new member joins with the project's QR code (#75) | `sequence-qr-join.png` |
 | Sequence | Live board: a move on one phone shows up on the others without a reload (#77) | `sequence-live-board.png` |
 | Sequence | UC-13: the burndown chart is worked out from the task history (#80) | `sequence-burndown.png` |
+| Sequence | UC-14: the activity feed is put together from the history, comments and hand-ins (#82) | `sequence-activity.png` |
 | ER | The 9 database tables, their keys and relationships | `er.png` |
 
 ## Use case diagram
@@ -20,13 +21,13 @@ The class, sequence and ER diagrams are written in [Mermaid](https://mermaid.js.
 
 A Team Leader can do everything a Team Member can (the generalization arrow), plus create projects, assign tasks and approve finished work. The Professor only reads. Gmail SMTP is the outside system that delivers reminder and password reset emails.
 
-Two dashed arrows came in Sprint 4. **«include»**: the burndown chart (UC-13) is part of the contribution report (UC-07), so everyone who can see the report sees it. **«extend»**: scanning the project's QR code (UC-12) is an optional way into Join a project (UC-03); it fills in the invite code. The live board is not a use case of its own: it changes how UC-05 looks to the rest of the team, so it has a sequence diagram below instead.
+Two dashed arrows came in Sprint 4. **«include»**: the burndown chart (UC-13) is part of the contribution report (UC-07), so everyone who can see the report sees it. **«extend»**: scanning the project's QR code (UC-12) is an optional way into Join a project (UC-03); it fills in the invite code. UC-14, the activity feed, is for members and the professor, like the report. The live board is not a use case of its own: it changes how UC-05 looks to the rest of the team, so it has a sequence diagram below instead.
 
 ## Class diagram
 
 Each class is one database table, and its operations are PHP functions in `includes/` (for example `Task.moveTo()` is `move_task()` in `includes/tasks.php`). A filled diamond means the part is deleted with its whole.
 
-Sprint 4 added operations, not classes: `Project.inviteLink()` is `invite_link()` in `includes/invite.php`, `Project.boardVersion()` is `board_version()` in `includes/tasks.php`, `Project.burndown()` is `burndown_data()` in `includes/burndown.php`, and `Task.reminderStatus()` is `reminder_status()` in `includes/reminders.php`.
+Sprint 4 added operations, not classes: `Project.inviteLink()` is `invite_link()` in `includes/invite.php`, `Project.boardVersion()` is `board_version()` in `includes/tasks.php`, `Project.burndown()` is `burndown_data()` in `includes/burndown.php`, `Project.activity()` and `Project.lastActivity()` are `get_activity()` and `last_activity()` in `includes/activity.php`, and `Task.reminderStatus()` is `reminder_status()` in `includes/reminders.php`.
 
 ```mermaid
 classDiagram
@@ -49,6 +50,8 @@ classDiagram
         inviteLink()
         boardVersion()
         burndown(today)
+        activity(limit, member)
+        lastActivity()
     }
     class Task {
         int task_id
@@ -221,9 +224,30 @@ sequenceDiagram
     S-->>U: SVG chart, "2 tasks open today … 1 task behind" and the numbers table
 ```
 
+## Sequence diagram: UC-14 activity feed (#82)
+
+The feed needs no new table either. It reads the newest rows of the task history, the comments and the hand-ins, and puts them in one timeline. A hand-in saves a move to Review, a comment and a link together, so the feed shows it once: the move, with the link and the note. Joining a project is left out, because `project_members.joined_at` comes from the database clock, which on the free host is not Korean time.
+
+```mermaid
+sequenceDiagram
+    actor U as Member or Professor
+    participant S as PHP server (activity.php)
+    participant D as MySQL
+    U->>S: open Activity (optional: one person)
+    Note over S: member of the project<br/>or professor?
+    S->>D: newest task_events (adds and moves)
+    S->>D: newest task_comments
+    S->>D: newest task_handins
+    D-->>S: rows with names and task titles
+    Note over S: a hand-in's link and note<br/>go on its move to Review,<br/>its comment is not repeated
+    Note over S: sort newest first,<br/>group by day
+    S->>D: counts of the last 7 days
+    S-->>U: timeline with icons, links to the tasks and the counts
+```
+
 ## ER diagram
 
-The tables as created by [`database/schema.sql`](../../database/schema.sql). `login_attempts` has no foreign key: it is looked up by email (FR-27). Sprint 4 added no tables: the QR code is made from `projects.invite_code`, the live board from `tasks`, `task_comments` and `project_members`, and the burndown chart from `task_events`.
+The tables as created by [`database/schema.sql`](../../database/schema.sql). `login_attempts` has no foreign key: it is looked up by email (FR-27). Sprint 4 added no tables: the QR code is made from `projects.invite_code`, the live board from `tasks`, `task_comments` and `project_members`, the burndown chart from `task_events`, and the activity feed from `task_events`, `task_comments` and `task_handins`.
 
 ```mermaid
 erDiagram

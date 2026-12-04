@@ -9,7 +9,7 @@ Teamsync is a web application where a student team can plan, assign and track it
 
 **Live demo:** https://teamsync-du.fwh.is (sample data; log in as `alex@demo.test`, `minji@demo.test` or `prof@demo.test`, password `demo1234`)
 
-**Status:** All 32 functional requirements and all 13 user stories are merged into `main`. Sprint 3 ended on Nov 30; the final week (Dec 1 – 7) is for the slides, the user guide, the timed usability test and demo practice.
+**Status:** All 38 functional requirements and all 19 user stories are merged into `main` (SRS v1.7). Sprint 4 (Dec 1 – 7) added joining by QR code, a live board, a burndown chart, an activity feed, dark mode and CSV export. The final presentation is on Dec 14.
 
 ![Kanban board with the To Do, In Progress, Review and Done columns](docs/screenshots/board.png)
 
@@ -54,15 +54,19 @@ Teamsync is a web application where a student team can plan, assign and track it
 
 ## Screenshots
 
-The screenshots show the live demo with its sample team, Campus Cafe Order App (log in as `alex@demo.test`). The professor dashboard also lists our own project, Teamsync (SE Fall 2026).
+The screenshots show the sample teams from `database/demo_data.sql`, the same as on the live demo (log in as `alex@demo.test`).
 
-| Leader dashboard: waiting for approval and due soon | Contribution report per member |
+| Leader dashboard: waiting for approval and due soon | Burndown chart on the contribution report |
 |---|---|
-| ![Leader dashboard](docs/screenshots/dashboard.png) | ![Contribution report](docs/screenshots/report.png) |
+| ![Leader dashboard](docs/screenshots/dashboard.png) | ![Burndown chart: open tasks per day against the ideal line](docs/screenshots/report.png) |
 
-| Professor dashboard |
-|---|
-| ![Professor dashboard](docs/screenshots/professor.png) |
+| Activity feed: who did what, by day | Dark mode |
+|---|---|
+| ![Activity feed](docs/screenshots/activity.png) | ![The board in dark mode](docs/screenshots/board-dark.png) |
+
+| Professor dashboard: every team, last activity, CSV download | Invite with a QR code |
+|---|---|
+| ![Professor dashboard](docs/screenshots/professor.png) | ![QR code that opens the join page](docs/screenshots/invite.png) |
 
 ## Tech stack
 

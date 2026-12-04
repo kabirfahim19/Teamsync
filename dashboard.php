@@ -67,6 +67,13 @@ require __DIR__ . '/includes/header.php';
         </div>
     </div>
 
+    <?php // After leaving or deleting a project on members.php (#93) ?>
+    <?php if (($_GET['msg'] ?? '') === 'left'): ?>
+        <p class="alert alert-success" role="status">You left the project.</p>
+    <?php elseif (($_GET['msg'] ?? '') === 'deleted'): ?>
+        <p class="alert alert-success" role="status">The project was deleted.</p>
+    <?php endif; ?>
+
     <?php if ($joined): ?>
         <p class="alert alert-success" role="status">You joined <b><?= e($joined['title']) ?></b>.</p>
     <?php endif; ?>

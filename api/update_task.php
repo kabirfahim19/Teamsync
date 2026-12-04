@@ -72,8 +72,13 @@ if ($status === 'review' && $task['status'] !== 'review') {
     $handIn = ['link' => $link, 'note' => $note];
 }
 
-if ($task['status'] !== $status) {
-    move_task($pdo, $taskId, $task['status'], $status, $userId, $handIn);   // also writes the history (and the hand-in)
+if ($task['status'] !== $status && !move_task($pdo, $taskId, $task['status'], $status, $userId, $handIn)) {   // also writes the history (and the hand-in)
+    // Someone else moved it between our read and our save (#93): nothing was saved.
+    if ($wantsJson) {
+        reply(409, 'Someone else just moved this task, so your move was not saved. The board now shows where it is.', true);
+    }
+    header('Location: ../board.php?project=' . (int) $task['project_id'] . '&msg=moved');
+    exit;
 }
 
 if ($wantsJson) {

@@ -71,18 +71,26 @@ function can_move_task_to(array $task, int $userId, int $leaderId, string $to): 
 // Moves a task to another column and writes the move into the task's history (FR-29).
 // A hand-in to Review (FR-31) brings ['link' => ..., 'note' => ...]: it is posted as a comment and the link is saved.
 // Everything is saved together or not at all.
-function move_task(PDO $pdo, int $taskId, string $from, string $to, int $userId, ?array $handIn = null): void
+// Returns false, and changes nothing, when the task is no longer in $from: someone else moved it after it was
+// read (#93). Two people moving the same card at the same moment then never both win, and the history
+// never shows a move from a column the task had already left.
+function move_task(PDO $pdo, int $taskId, string $from, string $to, int $userId, ?array $handIn = null): bool
 {
     $pdo->beginTransaction();
     try {
-        $stmt = $pdo->prepare('UPDATE tasks SET status = ? WHERE task_id = ?');
-        $stmt->execute([$to, $taskId]);
+        $stmt = $pdo->prepare('UPDATE tasks SET status = ? WHERE task_id = ? AND status = ?');
+        $stmt->execute([$to, $taskId, $from]);
+        if ($stmt->rowCount() !== 1) {
+            $pdo->rollBack();
+            return false;
+        }
         add_task_event($pdo, $taskId, $userId, $from, $to);
         if ($handIn !== null) {
             add_comment($pdo, $taskId, $userId, handin_comment($handIn['link'], $handIn['note']));
             add_handin($pdo, $taskId, $userId, $handIn['link']);
         }
         $pdo->commit();
+        return true;
     } catch (Throwable $ex) {
         $pdo->rollBack();
         throw $ex;
@@ -169,6 +177,41 @@ function validate_task_input(array $input, array $memberIds): array
         'due_date'    => $due === '' ? null : $due,
     ];
     return [$data, $errors];
+}
+
+// A due date in words, e.g. "Friday, Jun 12, 2026", so a day typed as the month is easy to see (#93).
+function due_date_words(string $date): string
+{
+    return (new DateTime($date))->format('l, M j, Y');
+}
+
+// The same date with day and month swapped: 2026-06-12 → 2026-12-06 ("06/12" meant as 6 December),
+// or null when that is no date or the same date.
+function swapped_day_month(string $date): ?string
+{
+    [$year, $month, $day] = array_map('intval', explode('-', $date));
+    if ($day > 12 || $day === $month || !checkdate($day, $month, $year)) {
+        return null;
+    }
+    return sprintf('%04d-%02d-%02d', $year, $day, $month);
+}
+
+// A new due date before today is usually a typo (#93): the leader must confirm it. Keeping a task's old
+// due date, or no due date, needs nothing. Work already done can still be added with its real due date.
+function due_date_needs_confirmation(?string $due, ?string $oldDue, ?string $today = null): bool
+{
+    return $due !== null && $due !== $oldDue && $due < ($today ?? date('Y-m-d'));
+}
+
+// What the form says about such a date, with the swapped date when that one is not in the past.
+function past_due_date_message(string $due, ?string $today = null): string
+{
+    $message = 'The due date, ' . due_date_words($due) . ', is in the past.';
+    $swapped = swapped_day_month($due);
+    if ($swapped !== null && $swapped >= ($today ?? date('Y-m-d'))) {
+        $message .= ' Did you mean ' . due_date_words($swapped) . '?';
+    }
+    return $message . ' Change the date, or tick the box if the task really was due then.';
 }
 
 // New tasks always start in the To Do column.

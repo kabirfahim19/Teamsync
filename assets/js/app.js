@@ -17,7 +17,59 @@ document.addEventListener('DOMContentLoaded', () => {
     initLiveBoard();
     initThemeToggle();
     initSubmitOnce();
+    initDueDateWords();
 });
+
+// The task form's due date in words (#93): "Friday, Jun 12, 2026". A new date in the past is marked, and
+// when swapping day and month gives a date that is not past (06/12 typed for 6 December), one click uses it.
+// The server checks the same rule (due_date_needs_confirmation() in includes/tasks.php).
+function initDueDateWords() {
+    const input = document.getElementById('due_date');
+    const hint = document.getElementById('due_date_words');
+    if (!input || !hint) {
+        return;
+    }
+    const asDate = (value) => {
+        const [y, m, d] = value.split('-').map(Number);
+        const date = new Date(y, m - 1, d);
+        return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d ? date : null;
+    };
+    const iso = (date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+    const words = (date) => date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+
+    const show = () => {
+        hint.textContent = '';
+        hint.classList.remove('field-hint-warn');
+        const date = input.value ? asDate(input.value) : null;
+        if (!date) {
+            return;
+        }
+        hint.append(words(date));
+        const today = iso(new Date());
+        if (input.value >= today || input.value === input.dataset.original) {
+            return;
+        }
+        hint.classList.add('field-hint-warn');
+        hint.append(' · in the past');
+        const [y, m, d] = input.value.split('-').map(Number);
+        const swapped = d <= 12 && d !== m ? asDate(`${y}-${String(d).padStart(2, '0')}-${String(m).padStart(2, '0')}`) : null;
+        if (swapped && iso(swapped) >= today) {
+            const use = document.createElement('button');
+            use.type = 'button';
+            use.className = 'link-button';
+            use.textContent = `Did you mean ${words(swapped)}?`;
+            use.addEventListener('click', () => {
+                input.value = iso(swapped);
+                show();
+                input.focus();
+            });
+            hint.append(' ', use);
+        }
+    };
+    input.addEventListener('input', show);
+    input.addEventListener('change', show);
+    show();
+}
 
 // A form is sent once (#91): after the first click its buttons turn off until the next page comes, so a
 // second click on a slow connection does not add a task or a comment twice. Forms that another handler
@@ -321,6 +373,10 @@ async function saveMove(csrf, card, column, extra) {
     }
 
     if (!response.ok || !result.success) {
+        if (response.status === 409) {
+            // Someone else moved it first (#93): the live board fetches the board as it is now.
+            setTimeout(() => document.dispatchEvent(new Event('board:refresh')), 0);
+        }
         return result.message || 'Could not move the task.'; // the card stays where it was
     }
 
@@ -492,6 +548,7 @@ function initLiveBoard() {
             checking = false;
         }
     };
+    document.addEventListener('board:refresh', check);   // a move was refused because the board was old (#93)
     const start = () => {
         if (!timer) {
             timer = setInterval(check, LIVE_BOARD_SECONDS * 1000);

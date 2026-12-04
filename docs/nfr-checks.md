@@ -2,6 +2,8 @@
 
 Checked on Nov 20, 2026 (Sprint 3) against SRS v1.4, issue #44.
 
+Rechecked on Dec 4, 2026 for the pages added in Sprint 4, against SRS v1.7: see [Sprint 4 recheck](#sprint-4-recheck-dec-4-2026) at the end. All 7 checks pass.
+
 **Result: 14 of 16 pass, 1 passes in part, 1 is not checked yet.** One problem was found and fixed: the Delete buttons under comments were 32 px tall instead of at least 40 px (NFR-09). The open items need people or other computers; they are listed at the end with an owner.
 
 How: the browser checks ran with a Playwright script against a test copy of the app (PHP's built-in server with SQLite, the demo data, and one extra project with 100 tasks), plus a review of the code, the database schema and the GitHub history. Lighthouse ran on the live site.
@@ -31,3 +33,21 @@ How: the browser checks ran with a Playwright script against a test copy of the 
 |---|---|---|
 | NFR-08 | Ask 3 classmates who have never seen Teamsync to sign up on the live site, join with an invite code and move a task, without help. Time each one; 3 minutes or less passes | Fahim Iftekhar Zaman, with #14 |
 | NFR-13 | Set Teamsync up from the README on a Windows laptop with XAMPP | A team member with a Windows laptop |
+
+## Sprint 4 recheck (Dec 4, 2026)
+
+**Result: all 7 checks pass.** Sprint 4 added the activity feed, CSV downloads, the QR code page, the live board and dark mode (FR-33 to FR-38), so the checks that touch new pages, forms or colors were run again. No problems were found.
+
+How: the same method as on Nov 20. A Playwright script ran against a test copy of the app (PHP's built-in server with SQLite, sample data, and one project with 101 tasks), as every role.
+
+| NFR | What we checked on the Sprint 4 pages | Result |
+|---|---|---|
+| NFR-01 | Opened a board with 101 tasks 7 times; the board now also loads the live-board script. Asked the live-board check (`api/board_version.php`) 7 times | **Pass**: 291 ms page load (median), the server answered in 9 ms. A live-board check takes 3 ms |
+| NFR-05 | Sent the only new form, the light/dark switch (`theme.php`), without its CSRF token, then with it | **Pass**: refused with HTTP 400 without the token; with it, back to the same page (302) |
+| NFR-06 | A task titled `<script>alert(1)</script><img src=x onerror=alert(2)>` with a comment of the same kind; opened the board, the activity feed, the report and the task page | **Pass**: 0 alerts, 0 injected elements; the tags show as text |
+| NFR-07 | 24 requests to the activity feed, the three CSV downloads, the QR code page and the live-board check, as a leader of another team, a member, a professor and a logged-out visitor | **Pass**: the other team's leader got HTTP 403 on all 6. A member got 403 only on the all-teams download, which is for professors. A professor got 403 only on the QR code page, since professors cannot invite anyone. Logged-out visitors go to the login page; the live-board check answers 401 |
+| NFR-09 | Every button and every text on the board, activity feed, report, QR code page, task page and dashboard, and the professor dashboard, in light and dark mode, at desktop and phone size: 5,522 texts | **Pass**: no button is under 40 px, and every text reaches 4.5 : 1 (3 : 1 for large text). The lowest is light text on blue buttons in dark mode: 4.68 : 1. A test in `tests/run.php` also checks the color pairs of both modes on every push |
+| NFR-10 | The same pages at 390 px phone width, in light and dark mode | **Pass**: no page is wider than the screen |
+| NFR-17 | Downloaded the task list with a task titled `=HYPERLINK("http://x.test","Click")` | **Pass**: the cell starts with `'`, so a spreadsheet shows it as text. The file comes as `text/csv`, as a download, with `Cache-Control: no-store` |
+
+NFR-08 (timed test with 3 classmates) and NFR-13 (Windows) are still open, as listed above.

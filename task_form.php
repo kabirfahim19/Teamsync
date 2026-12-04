@@ -2,6 +2,7 @@
 // Add a task (task_form.php?project=ID) or edit/delete one (task_form.php?task=ID).
 // Only the team leader of the project can use this page. Issue #4
 // The same new task sent twice within a minute is added once (#91, recent_duplicate_task()).
+// A new due date in the past is usually a typo: the leader confirms it with a tick (#93).
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/projects.php';
 require_once __DIR__ . '/includes/tasks.php';
@@ -32,6 +33,7 @@ $members   = get_project_members($pdo, $projectId);
 $memberIds = array_column($members, 'user_id');
 $boardUrl  = 'board.php?project=' . $projectId;
 $errors    = [];
+$askPast   = false;   // show the "due date in the past on purpose" box (#93)
 
 // Values shown in the form
 $values = $task
@@ -49,6 +51,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     [$data, $errors] = validate_task_input($_POST, $memberIds);
     $values = $data;
+    if (!$errors && empty($_POST['past_ok']) && due_date_needs_confirmation($data['due_date'], $task['due_date'] ?? null)) {
+        $errors[] = past_due_date_message($data['due_date']);
+        $askPast  = true;
+    }
 
     if (!$errors) {
         if ($task) {
@@ -108,9 +114,15 @@ require __DIR__ . '/includes/header.php';
             </div>
             <div class="stack-form">
                 <label for="due_date">Due date <span class="muted">(optional)</span></label>
-                <input id="due_date" name="due_date" type="date" value="<?= e($values['due_date']) ?>">
+                <input id="due_date" name="due_date" type="date" value="<?= e($values['due_date']) ?>"
+                       data-original="<?= e($task['due_date'] ?? '') ?>" aria-describedby="due_date_words">
+                <p class="field-hint" id="due_date_words" aria-live="polite"><?= $values['due_date'] ? e(due_date_words($values['due_date'])) : '' ?></p>
             </div>
         </div>
+
+        <?php if ($askPast): ?>
+            <label class="check-row"><input type="checkbox" name="past_ok" value="1"> The due date is in the past on purpose (work already done)</label>
+        <?php endif; ?>
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary btn-inline"><?= $task ? 'Save changes' : 'Add task' ?></button>

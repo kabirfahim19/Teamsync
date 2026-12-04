@@ -636,6 +636,22 @@ textarea:focus { outline: 3px solid var(--blue); outline-offset: 2px; }
 .btn-danger { background: transparent; color: var(--error-text); border: 1.5px solid var(--error-text); }
 .btn-danger:hover { background: var(--error-bg); }
 .danger-zone { margin-top: 20px; }
+
+/* The due date in words under the date field (#93) */
+.field-hint { margin: 2px 0 0; min-height: 1.4em; font-size: 14px; color: var(--text-soft); }
+.field-hint-warn { color: var(--error-text); font-weight: 600; }
+.field-hint .link-button { color: var(--blue-dark); font-size: 14px; }
+.check-row { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.check-row input { width: 20px; height: 20px; min-height: 0; margin: 0; }
+
+/* Members page (#93) */
+.member-list { list-style: none; margin: 0; padding: 0; }
+.member-list li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.member-list li:last-child { border-bottom: none; }
+.member-list form { margin: 0 0 0 auto; }
+.member-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.danger-card { margin-top: 20px; border-color: var(--error-text); }
+.danger-card h2 { margin-top: 0; color: var(--error-text); }
 .btn-move:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
 @media (max-width: 600px) {

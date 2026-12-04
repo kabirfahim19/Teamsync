@@ -105,3 +105,49 @@ function create_project(PDO $pdo, string $title, int $leaderId): array
         throw $e;
     }
 }
+
+// The members page (#93): the leader removes a member, a member leaves, the leader deletes the project.
+
+// Take a member out of a project. Their tasks in it become unassigned, so the board and the report still
+// count every task; the history keeps their name. Both happen together or not at all.
+function remove_member(PDO $pdo, int $projectId, int $userId): void
+{
+    $pdo->beginTransaction();
+    try {
+        $pdo->prepare('UPDATE tasks SET assignee_id = NULL WHERE project_id = ? AND assignee_id = ?')->execute([$projectId, $userId]);
+        $pdo->prepare('DELETE FROM project_members WHERE project_id = ? AND user_id = ?')->execute([$projectId, $userId]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
+}
+
+// Delete a project with everything in it: its members, tasks, comments, history and hand-ins go with it
+// (ON DELETE CASCADE in database/schema.sql). The accounts stay.
+function delete_project(PDO $pdo, int $projectId): void
+{
+    $pdo->prepare('DELETE FROM projects WHERE project_id = ?')->execute([$projectId]);
+}
+
+// The leader confirms a delete by typing the project's title (letter case and spaces around it do not count).
+function delete_title_matches(string $typed, string $title): bool
+{
+    return $typed !== '' && mb_strtolower(trim($typed)) === mb_strtolower(trim($title));
+}
+
+// How many unfinished tasks each member has in the project: [user_id => count]
+function open_task_counts(PDO $pdo, int $projectId): array
+{
+    $stmt = $pdo->prepare(
+        "SELECT assignee_id, COUNT(*) AS open FROM tasks
+         WHERE project_id = ? AND assignee_id IS NOT NULL AND status <> 'done'
+         GROUP BY assignee_id"
+    );
+    $stmt->execute([$projectId]);
+    $counts = [];
+    foreach ($stmt->fetchAll() as $row) {
+        $counts[(int) $row['assignee_id']] = (int) $row['open'];
+    }
+    return $counts;
+}

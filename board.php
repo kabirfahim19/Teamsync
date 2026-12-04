@@ -27,8 +27,10 @@ $leaderId = (int) $project['leader_id'];
 $isLeader = $userId === $leaderId;
 $columns  = get_tasks_by_status($pdo, $projectId);
 
-$messages = ['added' => 'Task added to To Do.', 'updated' => 'Task saved.', 'deleted' => 'Task deleted.'];
+$messages = ['added' => 'Task added to To Do.', 'updated' => 'Task saved.', 'deleted' => 'Task deleted.',
+             'moved' => 'Someone else just moved that task, so your move was not saved. The board shows where it is now.'];   // #93
 $message  = $messages[$_GET['msg'] ?? ''] ?? null;
+$messageClass = ($_GET['msg'] ?? '') === 'moved' ? 'alert-info' : 'alert-success';
 
 $stmt = $pdo->prepare('SELECT COUNT(*) FROM project_members WHERE project_id = ?');
 $stmt->execute([$projectId]);
@@ -54,7 +56,7 @@ require __DIR__ . '/includes/header.php';
         <div>
             <h1><?= e($project['title']) ?></h1>
             <p class="muted board-meta">
-                <span><?= $memberCount ?> <?= $memberCount === 1 ? 'member' : 'members' ?></span>
+                <a href="members.php?project=<?= $projectId ?>"><?= $memberCount ?> <?= $memberCount === 1 ? 'member' : 'members' ?></a>
                 <?php if ($isProfessor): ?>
                     <span class="readonly-badge">Read-only view</span>
                 <?php else: ?>
@@ -83,7 +85,7 @@ require __DIR__ . '/includes/header.php';
     </div>
 
     <?php if ($message): ?>
-        <p class="alert alert-success" role="status"><?= e($message) ?></p>
+        <p class="alert <?= $messageClass ?>" role="status"><?= e($message) ?></p>
     <?php endif; ?>
 
     <p id="board-error" class="alert alert-error" role="alert" hidden></p>

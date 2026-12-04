@@ -1981,6 +1981,102 @@ test('#91  the add form checks for a duplicate, and the browser sends a form onl
 });
 
 
+group('Three fixes from the code check (#93)');
+
+test('#93  a due date in words, and a past date as a likely typo with the day and month swapped', function () {
+    check_same('Friday, Jun 12, 2026', due_date_words('2026-06-12'));
+    check_same('2026-12-06', swapped_day_month('2026-06-12'), '06/12 meant as 6 December');
+    check_same('2026-11-02', swapped_day_month('2026-02-11'));
+    check_same(null, swapped_day_month('2026-06-13'), 'there is no 13th month');
+    check_same(null, swapped_day_month('2026-06-06'), 'swapping changes nothing');
+    check_same(true, due_date_needs_confirmation('2026-06-12', null, '2026-12-05'), 'a new task due in the past');
+    check_same(false, due_date_needs_confirmation('2026-06-12', '2026-06-12', '2026-12-05'), 'an old due date kept as it was');
+    check_same(true, due_date_needs_confirmation('2026-11-30', '2026-12-20', '2026-12-05'), 'changed to a past date');
+    check_same(false, due_date_needs_confirmation('2026-12-05', null, '2026-12-05'), 'today is fine');
+    check_same(false, due_date_needs_confirmation(null, null, '2026-12-05'), 'no due date');
+    check_same('The due date, Friday, Jun 12, 2026, is in the past. Did you mean Sunday, Dec 6, 2026? Change the date, or tick the box if the task really was due then.',
+               past_due_date_message('2026-06-12', '2026-12-05'));
+    check(!str_contains(past_due_date_message('2026-03-02', '2026-12-05'), 'Did you mean'), 'no suggestion when the swapped date is in the past too');
+    $form = file_get_contents(APP_DIR . '/task_form.php');
+    check(str_contains($form, "empty(\$_POST['past_ok']) && due_date_needs_confirmation(") && str_contains($form, 'name="past_ok"'), 'the form must ask before saving a past due date');
+    check(str_contains(file_get_contents(APP_DIR . '/assets/js/app.js'), 'initDueDateWords();'), 'the date in words while typing');
+});
+
+db_test('#93  removing a member unassigns their tasks in that project only', function (PDO $pdo) {
+    $t     = make_team($pdo);
+    $other = create_project($pdo, 'Library Seat Finder', add_user($pdo, 'Other Leader', 'other@demo.test', 'leader'));
+    join_project($pdo, $other['project_id'], $t['alex']);
+    $mine   = add_task($pdo, $t['pid'], $t['alex'], 'Login page', 'in_progress');
+    $done   = add_task($pdo, $t['pid'], $t['alex'], 'Menu page', 'done');
+    $theirs = add_task($pdo, $other['project_id'], $t['alex'], 'Seat map');
+    add_task($pdo, $t['pid'], $t['minji'], 'Cart');
+    check_same([$t['alex'] => 1, $t['minji'] => 1], open_task_counts($pdo, $t['pid']), 'unfinished tasks per member');
+
+    remove_member($pdo, $t['pid'], $t['alex']);
+    check_same(false, is_project_member($pdo, $t['pid'], $t['alex']), 'no longer a member');
+    check_same([null, null], [get_task($pdo, $mine)['assignee_id'], get_task($pdo, $done)['assignee_id']], 'their tasks are unassigned');
+    check_same($t['alex'], (int) get_task($pdo, $theirs)['assignee_id'], 'the other project keeps them');
+    check_same(true, is_project_member($pdo, $other['project_id'], $t['alex']), 'and their membership there');
+    $report = get_contribution($pdo, $t['pid']);
+    check_same(3, $report['totals']['total'], 'the report still counts every task');
+});
+
+db_test('#93  deleting a project takes its tasks, comments, history and hand-ins with it, and nothing else', function (PDO $pdo) {
+    $t     = make_team($pdo);
+    $other = create_project($pdo, 'Library Seat Finder', add_user($pdo, 'Other Leader', 'other@demo.test', 'leader'));
+    $id = add_task($pdo, $t['pid'], $t['alex'], 'Login page', 'in_progress');
+    add_task_event($pdo, $id, $t['leader'], null, 'todo');
+    move_task($pdo, $id, 'in_progress', 'review', $t['alex'], ['link' => 'https://github.com/team/app/pull/1', 'note' => '']);
+    add_comment($pdo, $id, $t['minji'], 'Nice');
+    $keep = add_task($pdo, $other['project_id'], null, 'Seat map');
+
+    delete_project($pdo, $t['pid']);
+    $count = fn(string $sql) => (int) $pdo->query($sql)->fetchColumn();
+    check_same(null, get_project($pdo, $t['pid']), 'project gone');
+    check_same([0, 0, 0, 0], [$count("SELECT COUNT(*) FROM project_members WHERE project_id = {$t['pid']}"),
+        $count("SELECT COUNT(*) FROM task_events WHERE task_id = $id"), $count("SELECT COUNT(*) FROM task_comments WHERE task_id = $id"),
+        $count("SELECT COUNT(*) FROM task_handins WHERE task_id = $id")], 'members, history, comments, hand-ins');
+    check_same(null, get_task($pdo, $id), 'task gone');
+    check(get_task($pdo, $keep) !== null && get_project($pdo, $other['project_id']) !== null, 'the other project stays');
+    check_same(4, $count('SELECT COUNT(*) FROM users'), 'every account stays');
+});
+
+test('#93  the members page: only the leader removes and deletes, the leader cannot leave, professors only read', function () {
+    check_same(true, delete_title_matches('  campus cafe order app ', 'Campus Cafe Order App'));
+    check_same(false, delete_title_matches('Campus Cafe', 'Campus Cafe Order App'));
+    check_same(false, delete_title_matches('', ''));
+    $page = file_get_contents(APP_DIR . '/members.php');
+    foreach ([
+        'the page needs membership or the professor role' => '(!$isProfessor && !is_project_member($pdo, $projectId, $userId))',
+        'every change checks the CSRF token' => "if (\$_SERVER['REQUEST_METHOD'] === 'POST') {\n    check_csrf();\n    if (\$isProfessor) {",
+        'only the leader removes' => "exit('Only the team leader can remove members.');",
+        'the leader is never removed' => 'if ($memberId === $leaderId || !is_project_member($pdo, $projectId, $memberId)) {',
+        'the leader cannot leave' => "exit('The leader cannot leave the project. Delete the project instead.');",
+        'only the leader deletes, after typing the title' => "delete_title_matches((string) (\$_POST['confirm_title'] ?? ''), \$project['title'])",
+        'removing asks first' => 'data-confirm="<?= e(\'Remove \'',
+    ] as $what => $code) {
+        check(str_contains($page, $code), $what);
+    }
+    check(str_contains(file_get_contents(APP_DIR . '/board.php'), 'href="members.php?project='), 'the board links to the members page');
+});
+
+db_test('#93  two people moving the same card at once: the second move is refused and writes nothing', function (PDO $pdo) {
+    $t  = make_team($pdo);
+    $id = add_task($pdo, $t['pid'], $t['alex'], 'Login page', 'in_progress');
+    check_same(true, move_task($pdo, $id, 'in_progress', 'review', $t['alex'], ['link' => 'https://github.com/team/app/pull/1', 'note' => '']), 'the first one wins');
+    // The leader read the card while it was still In Progress, and now moves it to Done
+    check_same(false, move_task($pdo, $id, 'in_progress', 'done', $t['leader']), 'the second one, from a column the task has left');
+    check_same('review', get_task($pdo, $id)['status']);
+    $events = $pdo->query("SELECT from_status, to_status FROM task_events WHERE task_id = $id")->fetchAll(PDO::FETCH_NUM);
+    check_same([['in_progress', 'review']], $events, 'the history has only the real move');
+    check_same(1, (int) $pdo->query("SELECT COUNT(*) FROM task_handins WHERE task_id = $id")->fetchColumn(), 'one hand-in');
+    check_same(false, move_task($pdo, $id, 'in_progress', 'review', $t['alex'], ['link' => 'https://github.com/team/app/pull/2', 'note' => '']), 'a second hand-in from an old board');
+    check_same(1, (int) $pdo->query("SELECT COUNT(*) FROM task_comments WHERE task_id = $id")->fetchColumn(), 'its comment was not saved either');
+    $api = file_get_contents(APP_DIR . '/api/update_task.php');
+    check(str_contains($api, "reply(409, 'Someone else just moved this task"), 'the board is told with HTTP 409');
+});
+
+
 group('Project files');
 
 test('tests/sqlite_schema.sql has the same tables and columns as database/schema.sql', function () {

@@ -1,6 +1,7 @@
 <?php
 // Add a task (task_form.php?project=ID) or edit/delete one (task_form.php?task=ID).
 // Only the team leader of the project can use this page. Issue #4
+// The same new task sent twice within a minute is added once (#91, recent_duplicate_task()).
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/projects.php';
 require_once __DIR__ . '/includes/tasks.php';
@@ -54,8 +55,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             update_task($pdo, $taskId, $data);
             header('Location: ' . $boardUrl . '&msg=updated');
         } else {
-            $newId = create_task($pdo, $projectId, $data);
-            add_task_event($pdo, $newId, $userId, null, 'todo');   // history: who added it
+            if (!recent_duplicate_task($pdo, $projectId, $userId, $data)) {   // sent twice: already added
+                $newId = create_task($pdo, $projectId, $data);
+                add_task_event($pdo, $newId, $userId, null, 'todo');   // history: who added it
+            }
             header('Location: ' . $boardUrl . '&msg=added');
         }
         exit;

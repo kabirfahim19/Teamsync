@@ -652,6 +652,8 @@ textarea:focus { outline: 3px solid var(--blue); outline-offset: 2px; }
 .member-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .danger-card { margin-top: 20px; border-color: var(--error-text); }
 .danger-card h2 { margin-top: 0; color: var(--error-text); }
+.undo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }   /* #95 */
+.undo-bar p, .undo-bar form { margin: 0; }
 .btn-move:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
 @media (max-width: 600px) {

@@ -110,13 +110,42 @@ function create_project(PDO $pdo, string $title, int $leaderId): array
 
 // Take a member out of a project. Their tasks in it become unassigned, so the board and the report still
 // count every task; the history keeps their name. Both happen together or not at all.
-function remove_member(PDO $pdo, int $projectId, int $userId): void
+// Returns the ids of the tasks that were theirs, so the removal can be undone (restore_member()).
+function remove_member(PDO $pdo, int $projectId, int $userId): array
 {
     $pdo->beginTransaction();
     try {
+        $stmt = $pdo->prepare('SELECT task_id FROM tasks WHERE project_id = ? AND assignee_id = ? ORDER BY task_id');
+        $stmt->execute([$projectId, $userId]);
+        $taskIds = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
         $pdo->prepare('UPDATE tasks SET assignee_id = NULL WHERE project_id = ? AND assignee_id = ?')->execute([$projectId, $userId]);
         $pdo->prepare('DELETE FROM project_members WHERE project_id = ? AND user_id = ?')->execute([$projectId, $userId]);
         $pdo->commit();
+        return $taskIds;
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
+}
+
+// Undo a removal (#95): the member is back in the project, and their old tasks are theirs again. A task that
+// was deleted, or that the leader gave to someone else in the meantime, is left as it is.
+// Returns how many tasks were given back.
+const UNDO_REMOVE_SECONDS = 600;   // the Undo button stays for 10 minutes
+
+function restore_member(PDO $pdo, int $projectId, int $userId, array $taskIds): int
+{
+    $pdo->beginTransaction();
+    try {
+        join_project($pdo, $projectId, $userId);
+        $back = 0;
+        $stmt = $pdo->prepare('UPDATE tasks SET assignee_id = ? WHERE task_id = ? AND project_id = ? AND assignee_id IS NULL');
+        foreach ($taskIds as $taskId) {
+            $stmt->execute([$userId, (int) $taskId, $projectId]);
+            $back += $stmt->rowCount();
+        }
+        $pdo->commit();
+        return $back;
     } catch (Throwable $e) {
         $pdo->rollBack();
         throw $e;

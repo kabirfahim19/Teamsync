@@ -2077,6 +2077,37 @@ db_test('#93  two people moving the same card at once: the second move is refuse
 });
 
 
+group('Undo a removed member (#95)');
+
+db_test('#95  undo brings the member back with their tasks, but not a task given to someone else meanwhile', function (PDO $pdo) {
+    $t = make_team($pdo);
+    $a = add_task($pdo, $t['pid'], $t['alex'], 'Login page', 'in_progress');
+    $b = add_task($pdo, $t['pid'], $t['alex'], 'Menu page', 'done');
+    $c = add_task($pdo, $t['pid'], $t['alex'], 'Cart');
+    $d = add_task($pdo, $t['pid'], $t['minji'], 'Logo');
+
+    check_same([$a, $b, $c], remove_member($pdo, $t['pid'], $t['alex']), 'the tasks that were theirs');
+    $pdo->prepare('UPDATE tasks SET assignee_id = ? WHERE task_id = ?')->execute([$t['minji'], $c]);   // the leader gave one away
+    delete_task($pdo, $b);                                                                               // and deleted one
+
+    check_same(1, restore_member($pdo, $t['pid'], $t['alex'], [$a, $b, $c]), 'one task given back');
+    check_same(true, is_project_member($pdo, $t['pid'], $t['alex']), 'a member again');
+    check_same($t['alex'], (int) get_task($pdo, $a)['assignee_id'], 'their task is theirs again');
+    check_same($t['minji'], (int) get_task($pdo, $c)['assignee_id'], 'the task given to Minji stays with her');
+    check_same($t['minji'], (int) get_task($pdo, $d)['assignee_id'], 'other tasks are untouched');
+    check_same(0, restore_member($pdo, $t['pid'], $t['alex'], [$a]), 'a second undo changes nothing');
+});
+
+test('#95  only the leader undoes, once, within 10 minutes, and only in the same project', function () {
+    check_same(600, UNDO_REMOVE_SECONDS);
+    $page = file_get_contents(APP_DIR . '/members.php');
+    check(str_contains($page, "unset(\$_SESSION['undo_remove']);   // an undo works once"), 'once');
+    check(substr_count($page, "if (!\$isLeader || !\$undo || (int) \$undo['project_id'] !== \$projectId || \$undo['until'] < time()) {") === 2,
+          'the leader, this project and the time are checked both when the button is shown and when it is used');
+    check(str_contains($page, "'task_ids' => \$taskIds, 'until' => time() + UNDO_REMOVE_SECONDS"), 'what to give back is kept with a time limit');
+});
+
+
 group('Project files');
 
 test('tests/sqlite_schema.sql has the same tables and columns as database/schema.sql', function () {

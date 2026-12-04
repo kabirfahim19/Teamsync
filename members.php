@@ -2,6 +2,7 @@
 // Members of a project (#93), opened from "4 members" on the board.
 // The leader can remove a member (their tasks become unassigned) and delete the whole project after typing
 // its title. A member can leave. Professors see the list only. Every change is checked here, on the server.
+// A removal can be undone for 10 minutes (#95): what to give back is kept in the leader's session.
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/projects.php';
 require_once __DIR__ . '/includes/tasks.php';   // initials()
@@ -40,8 +41,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             http_response_code(400);
             exit('That person cannot be removed.');
         }
-        remove_member($pdo, $projectId, $memberId);
+        $name = '';
+        foreach (get_project_members($pdo, $projectId) as $m) {
+            if ((int) $m['user_id'] === $memberId) {
+                $name = $m['name'];
+            }
+        }
+        $taskIds = remove_member($pdo, $projectId, $memberId);
+        $_SESSION['undo_remove'] = ['project_id' => $projectId, 'user_id' => $memberId, 'name' => $name,
+                                    'task_ids' => $taskIds, 'until' => time() + UNDO_REMOVE_SECONDS];
         header('Location: ' . $selfUrl . '&msg=removed');
+        exit;
+    }
+
+    if ($action === 'undo') {
+        $undo = $_SESSION['undo_remove'] ?? null;
+        unset($_SESSION['undo_remove']);   // an undo works once
+        if (!$isLeader || !$undo || (int) $undo['project_id'] !== $projectId || $undo['until'] < time()) {
+            http_response_code(400);
+            exit('This removal can no longer be undone. The member can join again with the invite code.');
+        }
+        $back = restore_member($pdo, $projectId, (int) $undo['user_id'], $undo['task_ids']);
+        $_SESSION['undone'] = ['name' => $undo['name'], 'tasks' => $back];
+        header('Location: ' . $selfUrl . '&msg=undone');
         exit;
     }
 
@@ -74,7 +96,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $members  = get_project_members($pdo, $projectId);
 $open     = open_task_counts($pdo, $projectId);
-$removed  = ($_GET['msg'] ?? '') === 'removed';
+// After a removal: the Undo button, while it still works (#95). After an undo: what came back.
+$undo = $_SESSION['undo_remove'] ?? null;
+if (!$isLeader || !$undo || (int) $undo['project_id'] !== $projectId || $undo['until'] < time()) {
+    $undo = null;
+}
+$undone = ($_GET['msg'] ?? '') === 'undone' ? ($_SESSION['undone'] ?? null) : null;
+unset($_SESSION['undone']);
 
 $pageTitle = 'Members · ' . $project['title'];
 require __DIR__ . '/includes/header.php';
@@ -84,8 +112,20 @@ require __DIR__ . '/includes/header.php';
     <h1>Members</h1>
     <p class="muted"><?= e($project['title']) ?> · <?= count($members) ?> <?= count($members) === 1 ? 'member' : 'members' ?></p>
 
-    <?php if ($removed): ?>
+    <?php if ($undo): $n = count($undo['task_ids']); ?>
+        <div class="alert alert-success undo-bar" role="status">
+            <p><b><?= e($undo['name']) ?></b> was removed.<?= $n ? ' Their ' . $n . ' ' . ($n === 1 ? 'task is' : 'tasks are') . ' now unassigned.' : '' ?> You can undo this for 10 minutes.</p>
+            <form method="post" action="<?= e($selfUrl) ?>">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="undo">
+                <button type="submit" class="btn btn-secondary btn-inline">Undo</button>
+            </form>
+        </div>
+    <?php elseif (($_GET['msg'] ?? '') === 'removed'): ?>
         <p class="alert alert-success" role="status">The member was removed. Their tasks are now unassigned.</p>
+    <?php endif; ?>
+    <?php if ($undone): ?>
+        <p class="alert alert-success" role="status"><b><?= e($undone['name']) ?></b> is back in the project<?= $undone['tasks'] ? ', with ' . $undone['tasks'] . ' ' . ($undone['tasks'] === 1 ? 'task' : 'tasks') . ' assigned again' : '' ?>.</p>
     <?php endif; ?>
 
     <section class="card">

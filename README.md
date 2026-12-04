@@ -51,6 +51,7 @@ Teamsync is a web application where a student team can plan, assign and track it
 | Dark mode: follows the phone's or computer's setting; the moon / sun button in the top bar switches at once and remembers the choice for a year. A test checks that all text keeps a contrast of at least 4.5 : 1 in both modes (NFR-09) | Everyone | #84 |
 | CSV export for Excel: the contribution report (with each member's hand-ins, approvals, comments and last activity) and the task list, and all teams for the professor. UTF-8, so Korean names show correctly; a value that looks like a formula stays text | Everyone | #86 |
 | Members page: the leader removes a member (their tasks become unassigned) or deletes the project after typing its title; a member can leave | Team Leader, Team Member | #93 |
+| Undo a removed member for 10 minutes: they are back in the project and their tasks are theirs again | Team Leader | #95 |
 | Due date in words under the date field; a new due date in the past asks first and suggests the date with day and month swapped (06/12 typed for 6 December) | Team Leader | #93 |
 
 

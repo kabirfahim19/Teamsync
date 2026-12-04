@@ -1952,6 +1952,35 @@ test('#84  the button switches with JavaScript, and posts to theme.php without i
 });
 
 
+group('A form sent twice adds one task (#91)');
+
+db_test('#91  the same new task sent again within a minute is found, so it is not added twice', function (PDO $pdo) {
+    $t    = make_team($pdo);
+    $data = ['title' => 'Login page', 'assignee_id' => $t['alex'], 'priority' => 'high', 'due_date' => day(3)];
+    check_same(null, recent_duplicate_task($pdo, $t['pid'], $t['leader'], $data), 'nothing added yet');
+    $id = create_task($pdo, $t['pid'], $data);
+    add_task_event($pdo, $id, $t['leader'], null, 'todo');
+    check_same($id, recent_duplicate_task($pdo, $t['pid'], $t['leader'], $data), 'sent twice');
+    check_same(null, recent_duplicate_task($pdo, $t['pid'], $t['leader'], ['title' => 'Menu page'] + $data), 'another title is a new task');
+    check_same(null, recent_duplicate_task($pdo, $t['pid'], $t['leader'], ['due_date' => day(4)] + $data), 'another due date is a new task');
+    check_same(null, recent_duplicate_task($pdo, $t['pid'], $t['alex'], $data), 'added by someone else');
+    check_same(null, recent_duplicate_task($pdo, $t['pid'], $t['leader'], $data, date('Y-m-d H:i:s', time() + DUPLICATE_SECONDS + 1)), 'more than a minute later, on purpose');
+
+    $loose = ['title' => 'Logo', 'assignee_id' => null, 'priority' => 'low', 'due_date' => null];
+    $id2 = create_task($pdo, $t['pid'], $loose);
+    add_task_event($pdo, $id2, $t['leader'], null, 'todo');
+    check_same($id2, recent_duplicate_task($pdo, $t['pid'], $t['leader'], $loose), 'no assignee and no due date');
+});
+
+test('#91  the add form checks for a duplicate, and the browser sends a form only once', function () {
+    $form = file_get_contents(APP_DIR . '/task_form.php');
+    check(preg_match('/if \(!recent_duplicate_task\(.*\)\) \{.*?create_task\(/s', $form) === 1, 'task_form.php must check before create_task()');
+    $js = file_get_contents(APP_DIR . '/assets/js/app.js');
+    check(str_contains($js, 'initSubmitOnce();') && str_contains($js, "if (form.dataset.sending) {\n            event.preventDefault();"), 'app.js must stop a second submit');
+    check(str_contains($js, "window.addEventListener('pageshow'"), 'the Back button must turn the buttons on again');
+});
+
+
 group('Project files');
 
 test('tests/sqlite_schema.sql has the same tables and columns as database/schema.sql', function () {

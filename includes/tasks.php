@@ -172,6 +172,27 @@ function validate_task_input(array $input, array $memberIds): array
 }
 
 // New tasks always start in the To Do column.
+// A form sent twice (a double click, or a second click while the free host is slow) must not add the task
+// twice (#91). This finds the same task, with the same title, assignee, priority and due date, that this user
+// added to the project in the last DUPLICATE_SECONDS seconds; task_form.php then adds nothing.
+const DUPLICATE_SECONDS = 60;
+
+function recent_duplicate_task(PDO $pdo, int $projectId, int $userId, array $data, ?string $now = null): ?int
+{
+    $since = date('Y-m-d H:i:s', strtotime($now ?? date('Y-m-d H:i:s')) - DUPLICATE_SECONDS);
+    $stmt = $pdo->prepare(
+        'SELECT t.task_id FROM tasks t
+         JOIN task_events e ON e.task_id = t.task_id AND e.from_status IS NULL
+         WHERE t.project_id = ? AND e.user_id = ? AND e.created_at >= ? AND t.title = ? AND t.priority = ?
+           AND ' . ($data['assignee_id'] === null ? 't.assignee_id IS NULL' : 't.assignee_id = ' . (int) $data['assignee_id']) . '
+           AND ' . ($data['due_date'] === null ? 't.due_date IS NULL' : 't.due_date = ' . $pdo->quote($data['due_date'])) . '
+         ORDER BY t.task_id DESC LIMIT 1'
+    );
+    $stmt->execute([$projectId, $userId, $since, $data['title'], $data['priority']]);
+    $id = $stmt->fetchColumn();
+    return $id === false ? null : (int) $id;
+}
+
 function create_task(PDO $pdo, int $projectId, array $data): int
 {
     $stmt = $pdo->prepare(

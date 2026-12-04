@@ -16,7 +16,37 @@ document.addEventListener('DOMContentLoaded', () => {
     initInstallApp();
     initLiveBoard();
     initThemeToggle();
+    initSubmitOnce();
 });
+
+// A form is sent once (#91): after the first click its buttons turn off until the next page comes, so a
+// second click on a slow connection does not add a task or a comment twice. Forms that another handler
+// stopped (a cancelled "Delete?" question, the light/dark switch, the hand-in box) are left alone.
+// Going back to the page with the browser's Back button turns the buttons on again.
+function initSubmitOnce() {
+    document.addEventListener('submit', (event) => {
+        const form = event.target;
+        if (event.defaultPrevented || form.method.toLowerCase() !== 'post') {
+            return;
+        }
+        if (form.dataset.sending) {
+            event.preventDefault();   // already on its way
+            return;
+        }
+        form.dataset.sending = '1';
+        // Turned off just after sending, so the clicked button's own name and value still go with the form.
+        setTimeout(() => form.querySelectorAll('button').forEach((button) => { button.disabled = true; }), 0);
+    });
+    window.addEventListener('pageshow', (event) => {
+        if (!event.persisted) {
+            return;
+        }
+        document.querySelectorAll('form[data-sending]').forEach((form) => {
+            delete form.dataset.sending;
+            form.querySelectorAll('button').forEach((button) => { button.disabled = false; });
+        });
+    });
+}
 
 // Light or dark mode (#84): the button in the top bar switches at once and keeps the choice in the
 // "theme" cookie for a year (includes/theme.php reads it, so the next page comes in the same colors).

@@ -1,6 +1,6 @@
 # Teamsync diagrams
 
-UML and ER diagrams of Teamsync, matching the code on `main` (Sprint 4, Dec 2026). Requirements, use case descriptions and test cases are in the SRS: [`docs/Teamsync-Requirements-v1.6.pdf`](../Teamsync-Requirements-v1.6.pdf). UC-12 to UC-15 are new in Sprint 4; the next version of the SRS describes them.
+UML and ER diagrams of Teamsync, matching the code on `main` (Sprint 4, Dec 2026). Requirements, use case descriptions and test cases are in the SRS: [`docs/Teamsync-Requirements-v1.7.pdf`](../Teamsync-Requirements-v1.7.pdf). UC-12 to UC-15 are new in Sprint 4; SRS v1.7 describes them in section 7.
 
 The class, sequence and ER diagrams are written in [Mermaid](https://mermaid.js.org/), so GitHub draws them from the text below, and a change to a diagram goes through a pull request like a change to the code. PNG copies of every diagram are in this folder for slides and documents.
 

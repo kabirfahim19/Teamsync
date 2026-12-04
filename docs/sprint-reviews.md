@@ -1,8 +1,8 @@
 # Teamsync – Sprint Reviews and Retrospectives
 
-Sprints 0 to 3 are done (Sprint 3 ended on Nov 30): all 32 functional requirements and all 13 user stories are merged into `main`, the app runs online at https://teamsync-du.fwh.is and can be installed on a phone. Left for the final presentation week (Dec 1 – 7): the slides, the user guide, the timed usability test and demo practice.
+Sprints 0 to 3 are done (Sprint 3 ended on Nov 30). Sprint 4 (Dec 1 – 7) added six features for the final presentation on Dec 14, so all 38 functional requirements and all 19 user stories are merged into `main`; the app runs online at https://teamsync-du.fwh.is and can be installed on a phone. The final week also has the slides, the user guide, the timed usability test and demo practice (action items at the end).
 
-Requirements: `docs/Teamsync-Requirements-v1.6.pdf` (SRS v1.6, Dec 1, 2026). All 32 functional requirements are done.
+Requirements: `docs/Teamsync-Requirements-v1.7.pdf` (SRS v1.7, Dec 4, 2026). All 38 functional requirements are done.
 
 ## Summary
 
@@ -12,6 +12,7 @@ Requirements: `docs/Teamsync-Requirements-v1.6.pdf` (SRS v1.6, Dec 1, 2026). All
 | 1 | Nov 10 – Nov 16 | Projects, invite codes, Kanban board, tasks | #1 (#5), #2 (#6), #3 (#7), #4 (#8) | Nov 10 |
 | 2 | Nov 17 – Nov 23 | Contribution report, professor view, reminders, drag-and-drop | #9 (#16), #10 (#17), #11 (#18), #12 (#19) | Nov 11 – Nov 12 |
 | 3 | Nov 24 – Nov 30 | Online site, professor code, email reminders, password reset, login protection, automated tests, task comments, leader approval; testing, UML/ER diagrams, install as an app, final slides | #25 (#26), #28 (#30), #31 (#32), #33 (#34), #35 (#36), #38 (#37), #48 (#49), #50 (#51), #54 (#55), #56 (#57), #58 (#60), #59 (#61), #62 (#63), #13 (#67), #68 (#69), (#70), (#71); #14, #15 open | Nov 13 – 30 |
+| 4 | Dec 1 – Dec 7 | Features for the final presentation: QR join, live board, burndown chart, activity feed, dark mode, CSV export; SRS v1.7 | (#74), #75 (#76), #77 (#78), #80 (#81), #82 (#83), #84 (#85), #86 (#87) | Dec 2 – 3 |
 
 Sprints 1 and 2 finished well before their planned dates, so Sprint 3 started early, on Nov 13.
 
@@ -155,6 +156,23 @@ Not done: FR-19 (email one day before the due date). It is a *Could*, and XAMPP 
 
 ---
 
+## Sprint 4 – Dec 1 to Dec 4
+
+**Review**
+
+- The task page shows whether its reminder email was sent (#74), from the Sprint 3 backlog item about missing reminder emails
+- #75 Join by scanning a QR code: the board shows a QR code of the join link; a student who is not logged in logs in and comes back to the join page (#76)
+- #77 Live board: an open board checks every 5 seconds and redraws itself when a teammate moves, adds, edits or comments on a task, without a reload (#78)
+- #80 Burndown chart on the contribution report: open tasks per day against an ideal line, worked out from the task history, drawn as SVG on the server (#81)
+- #82 Activity feed: who added, moved, handed in, approved and commented on which task, grouped by day, with a filter per person; the professor dashboard shows each team's last activity (#83)
+- #84 Dark mode: follows the device's setting, with a switch in the top bar; a test checks that text keeps a 4.5:1 contrast in both modes (#85)
+- #86 CSV export of the report, the task list and all teams, for Excel; a value that looks like a formula stays text (#87)
+- The diagrams in `docs/diagrams/` were updated with each feature: use cases UC-12 to UC-15, new class operations and four new sequence diagrams
+- Every feature went online the day it was merged. The automated tests grew from 105 to 135 checks
+- SRS v1.7 (Dec 4): FR-33 to FR-38, US-14 to US-19, UC-12 to UC-15, TC-33 to TC-38 and NFR-17
+
+---
+
 ## Process retrospective (Sprints 0–2)
 
 - **The code is ahead of the team.** All coding so far was done by Kabir Md Fahim. The other three members have not yet accepted their GitHub invitations, so issues #13 to #15 are still waiting for them.
@@ -194,3 +212,4 @@ Merge checklist kept from the retrospectives: `chmod 644` new files → test as 
 | 6 | Fix every bug found in items 3 and 4 | Kabir Md Fahim | card #109 |
 | 7 | Demo practice with the whole team | Kabir Md Fahim | card #111 |
 | 8 | SRS v1.6: add installing as an app as FR-32: done Dec 1 (with US-13 and TC-32) | Kabir Md Fahim | – |
+| 9 | SRS v1.7: add the Sprint 4 features as FR-33 to FR-38: done Dec 4 (with US-14 to US-19, UC-12 to UC-15 and TC-33 to TC-38) | Kabir Md Fahim | – |

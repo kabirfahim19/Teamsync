@@ -1,8 +1,8 @@
 # Teamsync – Sprint Reviews and Retrospectives
 
-Sprints 0 to 3 are done (Sprint 3 ended on Nov 30). Sprint 4 (Dec 1 – 7) added six features for the final presentation on Dec 14, so all 38 functional requirements and all 19 user stories are merged into `main`; the app runs online at https://teamsync-du.fwh.is and can be installed on a phone. The final week also has the slides, the user guide, the timed usability test and demo practice (action items at the end).
+Sprints 0 to 3 are done (Sprint 3 ended on Nov 30). Sprint 4 (Dec 1 – 7) added six features for the final presentation on Dec 14, and after a code check on Dec 5 a members page and a due date check, so all 42 functional requirements and all 21 user stories are merged into `main`; the app runs online at https://teamsync-du.fwh.is and can be installed on a phone. The final week also has the slides, the user guide, the timed usability test and demo practice (action items at the end).
 
-Requirements: `docs/Teamsync-Requirements-v1.7.pdf` (SRS v1.7, Dec 4, 2026). All 38 functional requirements are done.
+Requirements: `docs/Teamsync-Requirements-v1.8.pdf` (SRS v1.8, Dec 6, 2026). All 42 functional requirements are done.
 
 ## Summary
 
@@ -12,7 +12,7 @@ Requirements: `docs/Teamsync-Requirements-v1.7.pdf` (SRS v1.7, Dec 4, 2026). All
 | 1 | Nov 10 – Nov 16 | Projects, invite codes, Kanban board, tasks | #1 (#5), #2 (#6), #3 (#7), #4 (#8) | Nov 10 |
 | 2 | Nov 17 – Nov 23 | Contribution report, professor view, reminders, drag-and-drop | #9 (#16), #10 (#17), #11 (#18), #12 (#19) | Nov 11 – Nov 12 |
 | 3 | Nov 24 – Nov 30 | Online site, professor code, email reminders, password reset, login protection, automated tests, task comments, leader approval; testing, UML/ER diagrams, install as an app, final slides | #25 (#26), #28 (#30), #31 (#32), #33 (#34), #35 (#36), #38 (#37), #48 (#49), #50 (#51), #54 (#55), #56 (#57), #58 (#60), #59 (#61), #62 (#63), #13 (#67), #68 (#69), (#70), (#71); #14, #15 open | Nov 13 – 30 |
-| 4 | Dec 1 – Dec 7 | Features for the final presentation: QR join, live board, burndown chart, activity feed, dark mode, CSV export; SRS v1.7 | (#74), #75 (#76), #77 (#78), #80 (#81), #82 (#83), #84 (#85), #86 (#87) | Dec 2 – 3 |
+| 4 | Dec 1 – Dec 7 | Features for the final presentation: QR join, live board, burndown chart, activity feed, dark mode, CSV export; fixes from a code check; SRS v1.7 and v1.8 | (#74), #75 (#76), #77 (#78), #80 (#81), #82 (#83), #84 (#85), #86 (#87), #91 (#92), #93 (#94), #95 (#96) | Dec 2 – 5 |
 
 Sprints 1 and 2 finished well before their planned dates, so Sprint 3 started early, on Nov 13.
 
@@ -156,7 +156,7 @@ Not done: FR-19 (email one day before the due date). It is a *Could*, and XAMPP 
 
 ---
 
-## Sprint 4 – Dec 1 to Dec 4
+## Sprint 4 – Dec 1 to Dec 6
 
 **Review**
 
@@ -170,6 +170,10 @@ Not done: FR-19 (email one day before the due date). It is a *Could*, and XAMPP 
 - The diagrams in `docs/diagrams/` were updated with each feature: use cases UC-12 to UC-15, new class operations and four new sequence diagrams
 - Every feature went online the day it was merged. The automated tests grew from 105 to 135 checks
 - SRS v1.7 (Dec 4): FR-33 to FR-38, US-14 to US-19, UC-12 to UC-15, TC-33 to TC-38 and NFR-17
+- #91 A double click on the slow free host added the same task twice (cards #203 and #204 on our own board). The browser now sends a form once, and the server does not add the same task again within a minute (#92)
+- #93 Three fixes from a code check: due dates shown in words, with a question when a new due date is in the past (06/12 typed for Dec 6 had become Jun 12); a members page where the leader removes a member or deletes the project and a member leaves; and two moves of one card at the same moment now save only the first (#94)
+- #95 Undo for 10 minutes after removing a member: the member and their tasks come back (#96)
+- SRS v1.8 (Dec 6): FR-39 to FR-42, US-20, US-21, UC-16, TC-39 to TC-42, NFR-18 and NFR-19; a class operation and a sequence diagram for UC-16. The automated tests grew to 144 checks
 
 ---
 
@@ -213,3 +217,4 @@ Merge checklist kept from the retrospectives: `chmod 644` new files → test as 
 | 7 | Demo practice with the whole team | Kabir Md Fahim | card #111 |
 | 8 | SRS v1.6: add installing as an app as FR-32: done Dec 1 (with US-13 and TC-32) | Kabir Md Fahim | – |
 | 9 | SRS v1.7: add the Sprint 4 features as FR-33 to FR-38: done Dec 4 (with US-14 to US-19, UC-12 to UC-15 and TC-33 to TC-38) | Kabir Md Fahim | – |
+| 10 | SRS v1.8: add the members page, undo and the due date check as FR-39 to FR-42: done Dec 6 (with US-20, US-21, UC-16, TC-39 to TC-42, NFR-18 and NFR-19) | Kabir Md Fahim | – |

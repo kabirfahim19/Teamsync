@@ -1,6 +1,6 @@
 # Teamsync diagrams
 
-UML and ER diagrams of Teamsync, matching the code on `main` (Sprint 4, Dec 2026). Requirements, use case descriptions and test cases are in the SRS: [`docs/Teamsync-Requirements-v1.7.pdf`](../Teamsync-Requirements-v1.7.pdf). UC-12 to UC-16 are new in Sprint 4; SRS v1.7 describes UC-12 to UC-15 in section 7, and its next version UC-16.
+UML and ER diagrams of Teamsync, matching the code on `main` (Sprint 4, Dec 2026). Requirements, use case descriptions and test cases are in the SRS: [`docs/Teamsync-Requirements-v1.8.pdf`](../Teamsync-Requirements-v1.8.pdf). UC-12 to UC-16 are new in Sprint 4, and SRS v1.8 describes them in section 7.
 
 The class, sequence and ER diagrams are written in [Mermaid](https://mermaid.js.org/), so GitHub draws them from the text below, and a change to a diagram goes through a pull request like a change to the code. PNG copies of every diagram are in this folder for slides and documents.
 
@@ -14,6 +14,7 @@ The class, sequence and ER diagrams are written in [Mermaid](https://mermaid.js.
 | Sequence | UC-13: the burndown chart is worked out from the task history (#80) | `sequence-burndown.png` |
 | Sequence | UC-14: the activity feed is put together from the history, comments and hand-ins (#82) | `sequence-activity.png` |
 | Sequence | UC-15: a CSV file is made for Excel (#86) | `sequence-csv.png` |
+| Sequence | UC-16: the leader removes a member, then undoes it (#93, #95) | `sequence-members.png` |
 | ER | The 9 database tables, their keys and relationships | `er.png` |
 
 ## Use case diagram
@@ -22,13 +23,13 @@ The class, sequence and ER diagrams are written in [Mermaid](https://mermaid.js.
 
 A Team Leader can do everything a Team Member can (the generalization arrow), plus create projects, assign tasks and approve finished work. The Professor only reads. Gmail SMTP is the outside system that delivers reminder and password reset emails.
 
-Two dashed arrows came in Sprint 4. **«include»**: the burndown chart (UC-13) is part of the contribution report (UC-07), so everyone who can see the report sees it. **«extend»**: scanning the project's QR code (UC-12) is an optional way into Join a project (UC-03); it fills in the invite code. UC-14, the activity feed, and UC-15, the CSV downloads, are for members and the professor, like the report. UC-16, Manage members (#93), is the members page: a member can leave the project, and the leader can remove a member and delete the project. The live board is not a use case of its own: it changes how UC-05 looks to the rest of the team, so it has a sequence diagram below instead.
+Two dashed arrows came in Sprint 4. **«include»**: the burndown chart (UC-13) is part of the contribution report (UC-07), so everyone who can see the report sees it. **«extend»**: scanning the project's QR code (UC-12) is an optional way into Join a project (UC-03); it fills in the invite code. UC-14, the activity feed, and UC-15, the CSV downloads, are for members and the professor, like the report. UC-16, Manage members (#93), is the members page: a member can leave the project, and the leader can remove a member, undo that for 10 minutes (#95), and delete the project. The live board is not a use case of its own: it changes how UC-05 looks to the rest of the team, so it has a sequence diagram below instead.
 
 ## Class diagram
 
 Each class is one database table, and its operations are PHP functions in `includes/` (for example `Task.moveTo()` is `move_task()` in `includes/tasks.php`). A filled diamond means the part is deleted with its whole.
 
-Sprint 4 added operations, not classes: `Project.inviteLink()` is `invite_link()` in `includes/invite.php`, `Project.boardVersion()` is `board_version()` in `includes/tasks.php`, `Project.burndown()` is `burndown_data()` in `includes/burndown.php`, `Project.activity()` and `Project.lastActivity()` are `get_activity()` and `last_activity()` in `includes/activity.php`, `Project.exportCsv()` is `members_csv()` and `tasks_csv()` in `includes/export.php`, `Project.removeMember()` and `Project.delete()` are `remove_member()` and `delete_project()` in `includes/projects.php`, and `Task.reminderStatus()` is `reminder_status()` in `includes/reminders.php`.
+Sprint 4 added operations, not classes: `Project.inviteLink()` is `invite_link()` in `includes/invite.php`, `Project.boardVersion()` is `board_version()` in `includes/tasks.php`, `Project.burndown()` is `burndown_data()` in `includes/burndown.php`, `Project.activity()` and `Project.lastActivity()` are `get_activity()` and `last_activity()` in `includes/activity.php`, `Project.exportCsv()` is `members_csv()` and `tasks_csv()` in `includes/export.php`, `Project.removeMember()`, `Project.restoreMember()` and `Project.delete()` are `remove_member()`, `restore_member()` and `delete_project()` in `includes/projects.php`, and `Task.reminderStatus()` is `reminder_status()` in `includes/reminders.php`.
 
 ```mermaid
 classDiagram
@@ -55,6 +56,7 @@ classDiagram
         lastActivity()
         exportCsv(type)
         removeMember(user)
+        restoreMember(user, tasks)
         delete()
     }
     class Task {
@@ -269,9 +271,35 @@ sequenceDiagram
     B-->>U: file saved, opens in Excel
 ```
 
+## Sequence diagram: UC-16 remove a member and undo it (#93, #95)
+
+Only the project's leader can remove a member, and never the leader. The member's tasks are not deleted: they become unassigned, so the board and the report still count them. For 10 minutes the leader's session keeps who was removed and which tasks were theirs, so one click on Undo gives back the member and every one of those tasks that nobody else has taken meanwhile.
+
+```mermaid
+sequenceDiagram
+    actor L as Team Leader
+    participant S as PHP server (members.php)
+    participant D as MySQL
+    L->>S: Board: 4 members
+    S->>D: members and their unfinished tasks
+    S-->>L: member list with Remove buttons
+    L->>S: POST remove Minji (after "Remove Minji Park?")
+    Note over S: CSRF token ok?<br/>leader of this project?<br/>Minji not the leader?
+    S->>D: one transaction: the ids of Minji's tasks,<br/>tasks unassigned, member row deleted
+    D-->>S: task ids 12, 15, 18
+    Note over S: session keeps Minji,<br/>the 3 task ids and<br/>a time 10 minutes ahead
+    S-->>L: "Minji Park was removed. Their 3 tasks are now unassigned." + Undo
+    opt within 10 minutes
+        L->>S: POST undo
+        Note over S: same leader and project,<br/>not too late, used once
+        S->>D: one transaction: member row back,<br/>tasks still unassigned go back to Minji
+        S-->>L: "Minji Park is back in the project, with 3 tasks assigned again."
+    end
+```
+
 ## ER diagram
 
-The tables as created by [`database/schema.sql`](../../database/schema.sql). `login_attempts` has no foreign key: it is looked up by email (FR-27). Sprint 4 added no tables: the QR code is made from `projects.invite_code`, the live board from `tasks`, `task_comments` and `project_members`, the burndown chart from `task_events`, and the activity feed from `task_events`, `task_comments` and `task_handins`.
+The tables as created by [`database/schema.sql`](../../database/schema.sql). `login_attempts` has no foreign key: it is looked up by email (FR-27). Sprint 4 added no tables: the QR code is made from `projects.invite_code`, the live board from `tasks`, `task_comments` and `project_members`, the burndown chart from `task_events`, and the activity feed from `task_events`, `task_comments` and `task_handins`. Undoing a removal (#95) needs no table either: the removed member and their task ids wait in the leader's session for 10 minutes.
 
 ```mermaid
 erDiagram

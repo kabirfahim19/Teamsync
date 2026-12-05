@@ -9,7 +9,7 @@ Teamsync is a web application where a student team can plan, assign and track it
 
 **Live demo:** https://teamsync-du.fwh.is (sample data; log in as `alex@demo.test`, `minji@demo.test` or `prof@demo.test`, password `demo1234`)
 
-**Status:** All 38 functional requirements and all 19 user stories are merged into `main` (SRS v1.7). Sprint 4 (Dec 1 – 7) added joining by QR code, a live board, a burndown chart, an activity feed, dark mode and CSV export. The final presentation is on Dec 14.
+**Status:** All 42 functional requirements and all 21 user stories are merged into `main` (SRS v1.8). Sprint 4 (Dec 1 – 7) added joining by QR code, a live board, a burndown chart, an activity feed, dark mode and CSV export, then a members page with undo and a check for mistyped due dates. The final presentation is on Dec 14.
 
 ![Kanban board with the To Do, In Progress, Review and Done columns](docs/screenshots/board.png)
 
@@ -248,7 +248,7 @@ Teamsync/
 │   ├── add_review_status.sql    Adds the Review status to an older database
 │   └── add_handins.sql          Adds the hand-in table to an older database
 ├── docs/
-│   ├── Teamsync-Requirements-v1.7.pdf   Software Requirements Specification
+│   ├── Teamsync-Requirements-v1.8.pdf   Software Requirements Specification
 │   ├── sprint-reviews.md                Sprint reviews and retrospectives
 │   ├── nfr-checks.md                    Results of the non-functional requirement checks
 │   ├── diagrams/                        Use case, class, sequence and ER diagrams
@@ -278,7 +278,7 @@ Teamsync/
 
 ## How we work
 
-We use **Scrum** with one-week sprints. Requirements, user stories, use cases and the traceability table are in [`docs/Teamsync-Requirements-v1.7.pdf`](docs/Teamsync-Requirements-v1.7.pdf). The use case, class, sequence and ER diagrams are in [`docs/diagrams/`](docs/diagrams/). What we learned after each sprint is in [`docs/sprint-reviews.md`](docs/sprint-reviews.md).
+We use **Scrum** with one-week sprints. Requirements, user stories, use cases and the traceability table are in [`docs/Teamsync-Requirements-v1.8.pdf`](docs/Teamsync-Requirements-v1.8.pdf). The use case, class, sequence and ER diagrams are in [`docs/diagrams/`](docs/diagrams/). What we learned after each sprint is in [`docs/sprint-reviews.md`](docs/sprint-reviews.md).
 
 Every user story is a GitHub **Issue** on the *Teamsync Sprint Board*. For each issue:
 
@@ -316,7 +316,7 @@ Sprints 1 and 2 took far less time than planned, so Sprint 3 started early, on N
 | 1 | Nov 10 – 16 | Nov 10 | Projects, invite codes, board, tasks | Done |
 | 2 | Nov 17 – 23 | Nov 11 – 12 | Contribution report, professor view, due-soon list, drag-and-drop | Done |
 | 3 | Nov 24 – 30 | Nov 13 – 30 | Nov 13 – 16: online site, professor code, email reminders, password reset, login protection, automated tests, task comments<br>Nov 17 – 25: SRS v1.4, non-functional checks, session cookie and security headers<br>Nov 25 – 27: one-zip deploy, task history, leader approval, hand-in links, SRS v1.5<br>Nov 28 – 30: UML and ER diagrams, install as an app, the team's test run, Sprint 3 notes | Done |
-| 4 | Dec 1 – 7 | Dec 1 – | Dec 1: SRS v1.6<br>Dec 2 – 3: reminder status, QR join, live board, burndown chart, activity feed, dark mode, CSV export<br>Dec 4: SRS v1.7<br>Also this week: slides, user guide, timed usability test, demo practice | In progress |
+| 4 | Dec 1 – 7 | Dec 1 – | Dec 1: SRS v1.6<br>Dec 2 – 3: reminder status, QR join, live board, burndown chart, activity feed, dark mode, CSV export<br>Dec 4: SRS v1.7<br>Dec 5: a form sent once, the members page with undo, due dates in words, two moves at once<br>Dec 6: SRS v1.8<br>Also this week: slides, user guide, timed usability test, demo practice | In progress |
 | Presentation | Dec 14 | | Final presentation and demo | Planned |
 
 Sprint reviews and retrospectives: [`docs/sprint-reviews.md`](docs/sprint-reviews.md).

@@ -250,6 +250,7 @@ Teamsync/
 ├── docs/
 │   ├── Teamsync-Requirements-v1.8.pdf   Software Requirements Specification
 │   ├── sprint-reviews.md                Sprint reviews and retrospectives
+│   ├── demo-script.md                   The live demo for the final presentation, step by step
 │   ├── nfr-checks.md                    Results of the non-functional requirement checks
 │   ├── diagrams/                        Use case, class, sequence and ER diagrams
 │   └── screenshots/
@@ -316,7 +317,8 @@ Sprints 1 and 2 took far less time than planned, so Sprint 3 started early, on N
 | 1 | Nov 10 – 16 | Nov 10 | Projects, invite codes, board, tasks | Done |
 | 2 | Nov 17 – 23 | Nov 11 – 12 | Contribution report, professor view, due-soon list, drag-and-drop | Done |
 | 3 | Nov 24 – 30 | Nov 13 – 30 | Nov 13 – 16: online site, professor code, email reminders, password reset, login protection, automated tests, task comments<br>Nov 17 – 25: SRS v1.4, non-functional checks, session cookie and security headers<br>Nov 25 – 27: one-zip deploy, task history, leader approval, hand-in links, SRS v1.5<br>Nov 28 – 30: UML and ER diagrams, install as an app, the team's test run, Sprint 3 notes | Done |
-| 4 | Dec 1 – 7 | Dec 1 – | Dec 1: SRS v1.6<br>Dec 2 – 3: reminder status, QR join, live board, burndown chart, activity feed, dark mode, CSV export<br>Dec 4: SRS v1.7<br>Dec 5: a form sent once, the members page with undo, due dates in words, two moves at once<br>Dec 6: SRS v1.8<br>Also this week: slides, user guide, timed usability test, demo practice | In progress |
+| 4 | Dec 1 – 7 | Dec 1 – 7 | Dec 1: SRS v1.6<br>Dec 2 – 3: reminder status, QR join, live board, burndown chart, activity feed, dark mode, CSV export<br>Dec 4: SRS v1.7<br>Dec 5: a form sent once, the members page with undo, due dates in words, two moves at once<br>Dec 6: SRS v1.8<br>Dec 6 – 7: Sprint 4 retrospective, demo script | Done |
+| Final days | Dec 8 – 13 | | Slides, user guide, timed usability test, rehearsals; code freeze on Dec 13 | Planned |
 | Presentation | Dec 14 | | Final presentation and demo | Planned |
 
 Sprint reviews and retrospectives: [`docs/sprint-reviews.md`](docs/sprint-reviews.md).

@@ -1,6 +1,6 @@
 # Teamsync – Sprint Reviews and Retrospectives
 
-Sprints 0 to 3 are done (Sprint 3 ended on Nov 30). Sprint 4 (Dec 1 – 7) added six features for the final presentation on Dec 14, and after a code check on Dec 5 a members page and a due date check, so all 42 functional requirements and all 21 user stories are merged into `main`; the app runs online at https://teamsync-du.fwh.is and can be installed on a phone. The final week also has the slides, the user guide, the timed usability test and demo practice (action items at the end).
+Sprints 0 to 4 are done. Sprint 4 (Dec 1 – 7) added six features for the final presentation on Dec 14, and after a code check on Dec 5 a members page and a due date check, so all 42 functional requirements and all 21 user stories are merged into `main`; the app runs online at https://teamsync-du.fwh.is and can be installed on a phone. The days before the presentation are for the slides, the user guide, the timed usability test and rehearsals with [`demo-script.md`](demo-script.md) (action items at the end).
 
 Requirements: `docs/Teamsync-Requirements-v1.8.pdf` (SRS v1.8, Dec 6, 2026). All 42 functional requirements are done.
 
@@ -156,7 +156,7 @@ Not done: FR-19 (email one day before the due date). It is a *Could*, and XAMPP 
 
 ---
 
-## Sprint 4 – Dec 1 to Dec 6
+## Sprint 4 – Dec 1 to Dec 7 (end of Sprint 4)
 
 **Review**
 
@@ -174,6 +174,15 @@ Not done: FR-19 (email one day before the due date). It is a *Could*, and XAMPP 
 - #93 Three fixes from a code check: due dates shown in words, with a question when a new due date is in the past (06/12 typed for Dec 6 had become Jun 12); a members page where the leader removes a member or deletes the project and a member leaves; and two moves of one card at the same moment now save only the first (#94)
 - #95 Undo for 10 minutes after removing a member: the member and their tasks come back (#96)
 - SRS v1.8 (Dec 6): FR-39 to FR-42, US-20, US-21, UC-16, TC-39 to TC-42, NFR-18 and NFR-19; a class operation and a sequence diagram for UC-16. The automated tests grew to 144 checks
+- A demo script for Dec 14 in [`demo-script.md`](demo-script.md): one task from hand-in to approval in about 8 minutes, with a fallback for each thing that can go wrong. Every step was run once in a browser against a copy of the app with the demo data
+
+**Retrospective**
+
+| Went well | Went wrong | Change |
+| --- | --- | --- |
+| Six features in two days, each with its tests, diagrams and SRS entry in the same week | The live site showed an old version twice: once the zip was never uploaded, once it was made before the merge | Merge first, then `git checkout main && git pull`, then make the zip; `version.txt` must name the merge |
+| Using our own board on the slow free host found a real bug: a double click added the same task twice (cards #203 and #204) | A due date typed as 06/12 for 6 December was saved as 12 June | Due dates show in words, and a new date in the past must be confirmed (#93) |
+| A code check before the freeze found three more problems (two moves at once, no way to remove a member, date typos); all were fixed with tests the same day, then an undo was added (#93, #95) | An issue number was guessed before the issue existed (#79 instead of #80) and had to be corrected in six files | Open the issue first and use the number GitHub gives |
 
 ---
 
@@ -204,7 +213,7 @@ Merge checklist kept from the retrospectives: `chmod 644` new files → test as 
 - **Testing is no longer done by the developer only.** A team member ran all 31 test cases on the live site.
 - **The code is still written by one person.** All code was written by Kabir Md Fahim; the other members' work is testing, diagram checks, slides and the user guide.
 
-## Action items for the final week (Dec 1 – 7)
+## Action items for Sprint 4 (Dec 1 – 7)
 
 | # | Action | Owner | Issue or card |
 | --- | --- | --- | --- |
@@ -218,3 +227,19 @@ Merge checklist kept from the retrospectives: `chmod 644` new files → test as 
 | 8 | SRS v1.6: add installing as an app as FR-32: done Dec 1 (with US-13 and TC-32) | Kabir Md Fahim | – |
 | 9 | SRS v1.7: add the Sprint 4 features as FR-33 to FR-38: done Dec 4 (with US-14 to US-19, UC-12 to UC-15 and TC-33 to TC-38) | Kabir Md Fahim | – |
 | 10 | SRS v1.8: add the members page, undo and the due date check as FR-39 to FR-42: done Dec 6 (with US-20, US-21, UC-16, TC-39 to TC-42, NFR-18 and NFR-19) | Kabir Md Fahim | – |
+
+## Action items for the presentation (Dec 8 – 14)
+
+Code freeze on Dec 13: after that, nothing is merged except a fix for a bug that would break the demo.
+
+| # | Action | Owner | Due |
+| --- | --- | --- | --- |
+| 1 | Slides with the Sprint 4 features and the four diagrams | Hossain Md Fahim Al | Dec 9 (card #194) |
+| 2 | User guide, including the members page and undo | Hossain Md Fahim Al | Dec 9 (card #195) |
+| 3 | Timed usability test with 3 classmates (NFR-08) | Fahim Iftekhar Zaman | Dec 9 (card #192) |
+| 4 | Final check of the live site, including TC-33 to TC-42 | Fahim Iftekhar Zaman | Dec 9 (card #193) |
+| 5 | Check the diagrams, including the new UC-16 sequence diagram, then present them | Miraj Md | Dec 9 (cards #197, #198) |
+| 6 | Fix every bug found in items 3 and 4 | Kabir Md Fahim | Dec 10 |
+| 7 | Rehearse the whole presentation with `demo-script.md` and a timer, at least twice | Whole team | Dec 10 – 12 |
+| 8 | Set Teamsync up on a Windows laptop from the README (NFR-13) | A member with a Windows laptop | Dec 12 |
+| 9 | Code freeze; back up the live database in phpMyAdmin (Export); import fresh demo data; XAMPP fallback ready on the presenting laptop | Kabir Md Fahim | Dec 13 |

@@ -2,7 +2,7 @@
 
 Checked on Nov 20, 2026 (Sprint 3) against SRS v1.4, issue #44.
 
-Rechecked on Dec 4, 2026 for the pages added in Sprint 4, against SRS v1.7: see [Sprint 4 recheck](#sprint-4-recheck-dec-4-2026) at the end. All 7 checks pass.
+Rechecked on Dec 4, 2026 for the pages added in Sprint 4, against SRS v1.7: see [Sprint 4 recheck](#sprint-4-recheck-dec-4-2026). All 7 checks pass. Rechecked again on Dec 7 for the members page, undo and the due date check: see [Final recheck](#final-recheck-dec-7-2026) at the end.
 
 **Result: 14 of 16 pass, 1 passes in part, 1 is not checked yet.** One problem was found and fixed: the Delete buttons under comments were 32 px tall instead of at least 40 px (NFR-09). The open items need people or other computers; they are listed at the end with an owner.
 
@@ -51,3 +51,23 @@ How: the same method as on Nov 20. A Playwright script ran against a test copy o
 | NFR-17 | Downloaded the task list with a task titled `=HYPERLINK("http://x.test","Click")` | **Pass**: the cell starts with `'`, so a spreadsheet shows it as text. The file comes as `text/csv`, as a download, with `Cache-Control: no-store` |
 
 NFR-08 (timed test with 3 classmates) and NFR-13 (Windows) are still open, as listed above.
+
+## Final recheck (Dec 7, 2026)
+
+**Result: every check passes.** After the code check of Dec 5 added the members page, undo, the due date check and the guard against double tasks (FR-39 to FR-42, NFR-18, NFR-19), the security, accessibility and page checks were run once more on the code that is on `main`.
+
+How: the same method as on Dec 4. A Playwright script ran against a test copy of the app (PHP's built-in server with SQLite and the demo data), with PHP showing every warning.
+
+| NFR | What we checked | Result |
+|---|---|---|
+| All pages | Opened 44 pages and downloads as a leader, a member, a professor and a logged-out visitor | **Pass**: no PHP warning or error on any page. Every refused page answered 403 or sent the visitor to the login page, as planned |
+| NFR-05 | Sent 5 changing requests without the CSRF token: remove a member, undo, delete the project, leave, and add a task with a past due date | **Pass**: all 5 refused with HTTP 400; nothing changed |
+| NFR-06 | A member named `<img src=x onerror=alert(1)>`; opened the members page, removed the member and read the Undo message | **Pass**: the name shows as text in both places; nothing ran |
+| NFR-07 | 7 forbidden requests: a member removing someone or deleting the project, a professor sending remove, leave, delete or undo, and a member opening another team's members page | **Pass**: all 7 got HTTP 403. The leader cannot remove himself or leave (400); a wrong title does not delete the project; undo with nothing to undo is refused (400) |
+| NFR-09 | Every button and field on the members page and on the task form showing the due date question, in light and dark mode, at desktop and phone size | **Pass**: no button under 40 px, every field has a label |
+| NFR-10 | The same two pages at 390 px phone width | **Pass**: no page is wider than the screen |
+| NFR-18 | Clicked **Add task** twice quickly in the browser | **Pass**: one card. The automated test for #91 also checks the server side |
+| NFR-19 | Covered by the automated test for #93: of two moves of one card from the same column, the second changes nothing and answers 409 | **Pass** on every push |
+
+NFR-08 (timed test with 3 classmates) and NFR-13 (Windows) are still open, as listed above.
+

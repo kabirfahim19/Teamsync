@@ -9,6 +9,8 @@ Teamsync is a web application where a student team can plan, assign and track it
 
 **Live demo:** https://teamsync-du.fwh.is (sample data; log in as `alex@demo.test`, `minji@demo.test` or `prof@demo.test`, password `demo1234`)
 
+**How to use it:** [`docs/user-guide.md`](docs/user-guide.md), for team leaders, team members and professors.
+
 **Status:** All 42 functional requirements and all 21 user stories are merged into `main` (SRS v1.8). Sprint 4 (Dec 1 – 7) added joining by QR code, a live board, a burndown chart, an activity feed, dark mode and CSV export, then a members page with undo and a check for mistyped due dates. The final presentation is on Dec 14.
 
 ![Kanban board with the To Do, In Progress, Review and Done columns](docs/screenshots/board.png)
@@ -18,7 +20,7 @@ Teamsync is a web application where a student team can plan, assign and track it
 | Name | Student ID | Role in the project |
 |---|---|---|
 | Kabir Md Fahim | 20244154 | Team Leader, Scrum Master, developer |
-| Miraj Md | 20244166 | Team member |
+| Miraj Md | 20244166 | Diagram checks; presents the diagrams |
 | Fahim Iftekhar Zaman | 20244229 | Test cases and testing |
 | Hossain Md Fahim Al | 20244220 | Presentation slides and user guide |
 
@@ -70,6 +72,10 @@ The screenshots show the sample teams from `database/demo_data.sql`, the same as
 | Professor dashboard: every team, last activity, CSV download | Invite with a QR code |
 |---|---|
 | ![Professor dashboard](docs/screenshots/professor.png) | ![QR code that opens the join page](docs/screenshots/invite.png) |
+
+| Members page: remove a member, with Undo for 10 minutes | A due date in the past must be confirmed |
+|---|---|
+| ![Members page right after a removal, with the Undo button](docs/screenshots/members.png) | ![The task form asking "Did you mean Tuesday, Dec 8, 2026?"](docs/screenshots/due-date-check.png) |
 
 ## Tech stack
 
@@ -251,6 +257,7 @@ Teamsync/
 │   ├── Teamsync-Requirements-v1.8.pdf   Software Requirements Specification
 │   ├── sprint-reviews.md                Sprint reviews and retrospectives
 │   ├── demo-script.md                   The live demo for the final presentation, step by step
+│   ├── user-guide.md                    How to use Teamsync, for leaders, members and professors
 │   ├── nfr-checks.md                    Results of the non-functional requirement checks
 │   ├── diagrams/                        Use case, class, sequence and ER diagrams
 │   └── screenshots/
@@ -291,6 +298,14 @@ Every user story is a GitHub **Issue** on the *Teamsync Sprint Board*. For each 
 6. Open a **Pull Request**. Wait for the green tick from the tests, review it and merge it into `main`. `closes #n` closes the issue.
 
 **Definition of Done:** every acceptance criterion passes, the automated tests pass, the change is merged into `main` through a pull request, and the issue is closed.
+
+## How we used AI
+
+We used Claude, an AI assistant made by Anthropic, during the whole project. Every commit it helped write ends with a `Co-Authored-By: Claude` line, and those pull requests end with "Generated with Claude Code", so GitHub shows which work it took part in.
+
+- **What Claude did:** wrote much of the PHP, JavaScript and CSS, the automated tests, the diagrams, the SRS text and these documents, checked the code for bugs (for example the three problems fixed in #93), and drafted the user guide.
+- **What we did:** Kabir Md Fahim chose what to build in each sprint and in what order, gave the requirements and the feedback, ran the tests before every commit, and committed, merged and deployed every change from his own account. The other members tested the app on the live site, checked the diagrams, made the slides and checked the user guide.
+- **How we kept it honest:** every change went through a pull request with the automated tests, and the SRS, the sprint notes and this README describe what the app really does, checked against the code.
 
 ## Security
 

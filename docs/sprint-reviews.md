@@ -211,7 +211,7 @@ Merge checklist kept from the retrospectives: `chmod 644` new files → test as 
 
 - **The team works in Teamsync itself.** Each member has cards with due dates, hands in finished work with a link, and the leader approves it. Using our own app showed real gaps (unfinished work could be marked Done) and they were fixed the same day.
 - **Testing is no longer done by the developer only.** A team member ran all 31 test cases on the live site.
-- **The code is still written by one person.** All code was written by Kabir Md Fahim; the other members' work is testing, diagram checks, slides and the user guide.
+- **The code still goes through one person.** Kabir Md Fahim wrote the code with Claude, an AI assistant, and committed all of it (see *How we used AI* in the README); the other members' work is testing, diagram checks, slides and the user guide.
 
 ## Action items for Sprint 4 (Dec 1 – 7)
 
@@ -235,10 +235,10 @@ Code freeze on Dec 13: after that, nothing is merged except a fix for a bug that
 | # | Action | Owner | Due |
 | --- | --- | --- | --- |
 | 1 | Slides with the Sprint 4 features and the four diagrams | Hossain Md Fahim Al | Dec 9 (card #194) |
-| 2 | User guide, including the members page and undo | Hossain Md Fahim Al | Dec 9 (card #195) |
+| 2 | User guide, including the members page and undo: drafted on Dec 7 in [`user-guide.md`](user-guide.md) by Kabir Md Fahim with Claude; Hossain checks it against the app and adds what is missing | Hossain Md Fahim Al | Dec 9 (card #195) |
 | 3 | Timed usability test with 3 classmates (NFR-08) | Fahim Iftekhar Zaman | Dec 9 (card #192) |
 | 4 | Final check of the live site, including TC-33 to TC-42 | Fahim Iftekhar Zaman | Dec 9 (card #193) |
-| 5 | Check the diagrams, including the new UC-16 sequence diagram, then present them | Miraj Md | Dec 9 (cards #197, #198) |
+| 5 | Check the diagrams again: the SRS now has 16 use cases and there are 7 sequence diagrams (issue #79 checked 11 and 1). Then present them | Miraj Md | Dec 9 (cards #197, #198, issue #79) |
 | 6 | Fix every bug found in items 3 and 4 | Kabir Md Fahim | Dec 10 |
 | 7 | Rehearse the whole presentation with `demo-script.md` and a timer, at least twice | Whole team | Dec 10 – 12 |
 | 8 | Set Teamsync up on a Windows laptop from the README (NFR-13) | A member with a Windows laptop | Dec 12 |

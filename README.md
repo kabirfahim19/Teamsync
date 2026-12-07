@@ -11,18 +11,22 @@ Teamsync is a web application where a student team can plan, assign and track it
 
 **How to use it:** [`docs/user-guide.md`](docs/user-guide.md), for team leaders, team members and professors.
 
+**Project documentation:** [`docs/Teamsync-Project-Documentation.pdf`](docs/Teamsync-Project-Documentation.pdf), the course's documentation template filled in for Teamsync: vision, process, requirements, models, architecture, design and reuse, testing, and maintenance.
+
 **Status:** All 42 functional requirements and all 21 user stories are merged into `main` (SRS v1.8). Sprint 4 (Dec 1 – 7) added joining by QR code, a live board, a burndown chart, an activity feed, dark mode and CSV export, then a members page with undo and a check for mistyped due dates. The final presentation is on Dec 14.
 
 ![Kanban board with the To Do, In Progress, Review and Done columns](docs/screenshots/board.png)
 
 ## Team
 
-| Name | Student ID | Role in the project |
-|---|---|---|
-| Kabir Md Fahim | 20244154 | Team Leader, Scrum Master, developer |
-| Miraj Md | 20244166 | Diagram checks; presents the diagrams |
-| Fahim Iftekhar Zaman | 20244229 | Test cases and testing |
-| Hossain Md Fahim Al | 20244220 | Presentation slides and user guide |
+| Name | Student ID | Role in Sprints 0 – 4 (Nov 3 – Dec 7) | Role in Sprint 5 (Dec 8 – 14) |
+|---|---|---|---|
+| Kabir Md Fahim | 20244154 | Team Leader, Product Owner and Scrum Master, developer | Scrum Master and developer |
+| Fahim Iftekhar Zaman | 20244229 | Test cases and testing | Product Owner and analyst: release backlog, acceptance checks |
+| Miraj Md | 20244166 | Diagram checks; presents the diagrams | Lead Architect: diagrams checked against the code, presents the architecture |
+| Hossain Md Fahim Al | 20244220 | Presentation slides and user guide | QA Lead: timed usability test, smoke test after the last deployment |
+
+In the last sprint each member took one role, so every role has its own owner ([`docs/sprint-reviews.md`](docs/sprint-reviews.md)).
 
 ## Features
 
@@ -255,8 +259,9 @@ Teamsync/
 │   └── add_handins.sql          Adds the hand-in table to an older database
 ├── docs/
 │   ├── Teamsync-Requirements-v1.8.pdf   Software Requirements Specification
+│   ├── Teamsync-Project-Documentation.pdf  Project documentation (course template, sections 1 – 8)
 │   ├── sprint-reviews.md                Sprint reviews and retrospectives
-│   ├── demo-script.md                   The live demo for the final presentation, step by step
+│   ├── demo-script.md                   The 3-minute live demo for the final presentation, and what to show for questions
 │   ├── user-guide.md                    How to use Teamsync, for leaders, members and professors
 │   ├── nfr-checks.md                    Results of the non-functional requirement checks
 │   ├── diagrams/                        Use case, class, sequence and ER diagrams
@@ -303,8 +308,8 @@ Every user story is a GitHub **Issue** on the *Teamsync Sprint Board*. For each 
 
 We used Claude, an AI assistant made by Anthropic, during the whole project. Every commit it helped write ends with a `Co-Authored-By: Claude` line, and those pull requests end with "Generated with Claude Code", so GitHub shows which work it took part in.
 
-- **What Claude did:** wrote much of the PHP, JavaScript and CSS, the automated tests, the diagrams, the SRS text and these documents, checked the code for bugs (for example the three problems fixed in #93), and drafted the user guide.
-- **What we did:** Kabir Md Fahim chose what to build in each sprint and in what order, gave the requirements and the feedback, ran the tests before every commit, and committed, merged and deployed every change from his own account. The other members tested the app on the live site, checked the diagrams, made the slides and checked the user guide.
+- **What Claude did:** wrote much of the PHP, JavaScript and CSS, the automated tests, the diagrams, the SRS text and these documents, checked the code for bugs (for example the three problems fixed in #93), and drafted the user guide and the presentation slides.
+- **What we did:** As Product Owner, Kabir Md Fahim chose what to build in each sprint and in what order, gave the requirements and the feedback, ran the tests before every commit, and committed, merged and deployed every change from his own account. Fahim Iftekhar Zaman tested the app on the live site, Miraj Md checked the diagrams, and Hossain Md Fahim Al checked the slides and the user guide. All four of us present the project.
 - **How we kept it honest:** every change went through a pull request with the automated tests, and the SRS, the sprint notes and this README describe what the app really does, checked against the code.
 
 ## Security

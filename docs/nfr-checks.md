@@ -31,7 +31,7 @@ How: the browser checks ran with a Playwright script against a test copy of the 
 
 | NFR | What to do | Who |
 |---|---|---|
-| NFR-08 | Ask 3 classmates who have never seen Teamsync to sign up on the live site, join with an invite code and move a task, without help. Time each one; 3 minutes or less passes | Fahim Iftekhar Zaman, with #14 |
+| NFR-08 | Ask 3 classmates who have never seen Teamsync to sign up on the live site, join with an invite code and move a task, without help. Time each one; 3 minutes or less passes | Hossain Md Fahim Al (QA Lead in Sprint 5), with #14 |
 | NFR-13 | Set Teamsync up from the README on a Windows laptop with XAMPP | A team member with a Windows laptop |
 
 ## Sprint 4 recheck (Dec 4, 2026)

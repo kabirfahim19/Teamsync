@@ -243,3 +243,16 @@ Code freeze on Dec 13: after that, nothing is merged except a fix for a bug that
 | 7 | Rehearse the whole presentation with `demo-script.md` and a timer, at least twice | Whole team | Dec 10 – 12 |
 | 8 | Set Teamsync up on a Windows laptop from the README (NFR-13) | A member with a Windows laptop | Dec 12 |
 | 9 | Code freeze; back up the live database in phpMyAdmin (Export); import fresh demo data; XAMPP fallback ready on the presenting laptop | Kabir Md Fahim | Dec 13 |
+
+## Sprint 5 (Dec 8 – 14): one role per member
+
+Until Dec 7 one member, Kabir Md Fahim, was both Product Owner and Scrum Master. For the release sprint before the presentation we split the roles, so that every role has its own owner:
+
+| Role | Member | What the role does in Sprint 5 |
+| --- | --- | --- |
+| Product Owner and analyst | Fahim Iftekhar Zaman | Orders the release backlog on the Sprint Board, checks each finished item against its acceptance criteria before the leader approves it, and walks through the 21 user stories on the live site as the final acceptance check |
+| Scrum Master and developer | Kabir Md Fahim | Runs the daily stand-up and the rehearsals, removes blockers, fixes the bugs that are found, merges and deploys the last version on Dec 13 |
+| Lead Architect | Miraj Md | Checks every diagram against the code and the database (issue #79) and presents the architecture and design |
+| QA Lead | Hossain Md Fahim Al | Runs the timed usability test (NFR-08, item 3 above, moved from Fahim Iftekhar Zaman) and a smoke test on the live site after the last deployment, and checks the user guide against the app |
+
+Fahim Iftekhar Zaman still finishes the test run he started on Dec 7 (item 4, issue #104).

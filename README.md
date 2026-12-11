@@ -181,7 +181,7 @@ The tests build a new SQLite database in memory, so they never touch your MySQL 
 
 When you add a table or a column to `database/schema.sql`, add it to `tests/sqlite_schema.sql` too. A test checks that the two files match.
 
-**Manual tests:** the pages themselves (forms, HTTP 403 answers, drag-and-drop) are tested by hand with test cases TC-01 to TC-32 in the SRS.
+**Manual tests:** the pages themselves (forms, HTTP 403 answers, drag-and-drop) are tested by hand with test cases TC-01 to TC-42 in the SRS. The final run on the live site, on Dec 10 in Sprint 5, passed all 42: see [`docs/test-runs.md`](docs/test-runs.md) and issue #107.
 
 **Non-functional checks:** speed, security, permissions, accessibility and browser support (NFR-01 to NFR-16) were checked on Nov 20, 2026. The results are in [`docs/nfr-checks.md`](docs/nfr-checks.md).
 
@@ -264,6 +264,7 @@ Teamsync/
 │   ├── demo-script.md                   The 3-minute live demo for the final presentation, and what to show for questions
 │   ├── user-guide.md                    How to use Teamsync, for leaders, members and professors
 │   ├── nfr-checks.md                    Results of the non-functional requirement checks
+│   ├── test-runs.md                     Results of the manual test runs (TC-01 to TC-42)
 │   ├── diagrams/                        Use case, class, sequence and ER diagrams
 │   └── screenshots/
 ├── tests/
@@ -327,6 +328,11 @@ We used Claude, an AI assistant made by Anthropic, during the whole project. Eve
 - Mail and database passwords stay in `config/db.php`, which is never uploaded to GitHub
 - The installed app's service worker keeps only the offline page and its style sheet. Pages, boards and API answers always come from the server, so no team data is stored on a phone
 
+## Known limitations
+
+- **One professor code.** Anyone who has the code can make a professor account, and every professor account sees every team. Changing the code stops new sign-ups, but old professor accounts can still see all teams in the next semester. This was enough for one course with one professor. Until then, set a new code each semester and remove old professor accounts in phpMyAdmin. The next step is **courses**: each professor creates a course with its own code, a team leader enters that code when creating a project, a professor sees only the teams in their own courses, and a course is closed at the end of the semester.
+- **Free host.** It has no scheduled jobs, so reminder emails are sent when someone opens the dashboard, and an open board asks the server every 5 seconds instead of being told about changes.
+
 ## Schedule
 
 Sprints 1 and 2 took far less time than planned, so Sprint 3 started early, on Nov 13. The planned dates are from the first plan; the actual dates are when the work was merged into `main`.
@@ -338,7 +344,7 @@ Sprints 1 and 2 took far less time than planned, so Sprint 3 started early, on N
 | 2 | Nov 17 – 23 | Nov 11 – 12 | Contribution report, professor view, due-soon list, drag-and-drop | Done |
 | 3 | Nov 24 – 30 | Nov 13 – 30 | Nov 13 – 16: online site, professor code, email reminders, password reset, login protection, automated tests, task comments<br>Nov 17 – 25: SRS v1.4, non-functional checks, session cookie and security headers<br>Nov 25 – 27: one-zip deploy, task history, leader approval, hand-in links, SRS v1.5<br>Nov 28 – 30: UML and ER diagrams, install as an app, the team's test run, Sprint 3 notes | Done |
 | 4 | Dec 1 – 7 | Dec 1 – 7 | Dec 1: SRS v1.6<br>Dec 2 – 3: reminder status, QR join, live board, burndown chart, activity feed, dark mode, CSV export<br>Dec 4: SRS v1.7<br>Dec 5: a form sent once, the members page with undo, due dates in words, two moves at once<br>Dec 6: SRS v1.8<br>Dec 6 – 7: Sprint 4 retrospective, demo script | Done |
-| Final days | Dec 8 – 13 | | Slides, user guide, timed usability test, rehearsals; code freeze on Dec 13 | Planned |
+| 5 (final days) | Dec 8 – 13 | Dec 8 – | Dec 8: demo script, one role per member for Sprint 5, project documentation<br>Dec 10 – 11: final run of TC-01 to TC-42 on the live site, 42 of 42 passed (#107, #108)<br>Dec 11: known limitations in the README and the documentation<br>Still to do: timed usability test, diagram recheck, rehearsals; code freeze on Dec 13 | In progress |
 | Presentation | Dec 14 | | Final presentation and demo | Planned |
 
 Sprint reviews and retrospectives: [`docs/sprint-reviews.md`](docs/sprint-reviews.md).

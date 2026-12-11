@@ -381,3 +381,13 @@ erDiagram
         datetime attempted_at
     }
 ```
+## Diagram check, Sprint 5
+
+Checked by Miraj Md (Lead Architect) on Dec 11, 2026, against the app and database/schema.sql (issue #79).
+
+| Diagram | Match / Mismatch | Notes |
+|---|---|---|
+| Use case (16 use cases) | Match | UC-12 to UC-16 checked against the app. |
+| Class (7 classes) | Match | 7 classes reviewed. |
+| ER (9 tables) | Match | 9 database tables reviewed. |
+| Sequence diagrams (7) | Match | All 7 sequence diagrams checked against the app. |

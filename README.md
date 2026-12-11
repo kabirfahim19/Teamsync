@@ -13,6 +13,8 @@ Teamsync is a web application where a student team can plan, assign and track it
 
 **Project documentation:** [`docs/Teamsync-Project-Documentation.pdf`](docs/Teamsync-Project-Documentation.pdf), the course's documentation template filled in for Teamsync: vision, process, requirements, models, architecture, design and reuse, testing, and maintenance.
 
+**Final presentation:** [`docs/Teamsync-Final-Presentation.pdf`](docs/Teamsync-Final-Presentation.pdf), the 17 slides for December 14: vision, how it works, process, requirements, models, architecture, tools, testing, results and future plans. Each slide names its presenter.
+
 **Status:** All 42 functional requirements and all 21 user stories are merged into `main` (SRS v1.8). Sprint 4 (Dec 1 – 7) added joining by QR code, a live board, a burndown chart, an activity feed, dark mode and CSV export, then a members page with undo and a check for mistyped due dates. The final presentation is on Dec 14.
 
 ![Kanban board with the To Do, In Progress, Review and Done columns](docs/screenshots/board.png)
@@ -259,7 +261,8 @@ Teamsync/
 │   └── add_handins.sql          Adds the hand-in table to an older database
 ├── docs/
 │   ├── Teamsync-Requirements-v1.8.pdf   Software Requirements Specification
-│   ├── Teamsync-Project-Documentation.pdf  Project documentation (course template, sections 1 – 8)
+│   ├── Teamsync-Project-Documentation.pdf  Project documentation (course template, sections 1 – 8, appendices A – E)
+│   ├── Teamsync-Final-Presentation.pdf     Slides of the final presentation
 │   ├── sprint-reviews.md                Sprint reviews and retrospectives
 │   ├── demo-script.md                   The 3-minute live demo for the final presentation, and what to show for questions
 │   ├── user-guide.md                    How to use Teamsync, for leaders, members and professors

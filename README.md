@@ -185,7 +185,7 @@ When you add a table or a column to `database/schema.sql`, add it to `tests/sqli
 
 **Manual tests:** the pages themselves (forms, HTTP 403 answers, drag-and-drop) are tested by hand with test cases TC-01 to TC-42 in the SRS. The final run on the live site, on Dec 10 in Sprint 5, passed all 42: see [`docs/test-runs.md`](docs/test-runs.md) and issue #107.
 
-**Non-functional checks:** speed, security, permissions, accessibility and browser support (NFR-01 to NFR-16) were checked on Nov 20, 2026. The results are in [`docs/nfr-checks.md`](docs/nfr-checks.md).
+**Non-functional checks:** speed, security, permissions, accessibility and browser support (NFR-01 to NFR-16) were checked on Nov 20, 2026. NFR-08, the timed test with 3 new users, passed on Dec 11 in Sprint 5 (1 min 50 s, 2 min 10 s and 2 min 40 s; limit 3 minutes). The results are in [`docs/nfr-checks.md`](docs/nfr-checks.md).
 
 ## Folder structure
 
@@ -347,7 +347,7 @@ Sprints 1 and 2 took far less time than planned, so Sprint 3 started early, on N
 | 2 | Nov 17 – 23 | Nov 11 – 12 | Contribution report, professor view, due-soon list, drag-and-drop | Done |
 | 3 | Nov 24 – 30 | Nov 13 – 30 | Nov 13 – 16: online site, professor code, email reminders, password reset, login protection, automated tests, task comments<br>Nov 17 – 25: SRS v1.4, non-functional checks, session cookie and security headers<br>Nov 25 – 27: one-zip deploy, task history, leader approval, hand-in links, SRS v1.5<br>Nov 28 – 30: UML and ER diagrams, install as an app, the team's test run, Sprint 3 notes | Done |
 | 4 | Dec 1 – 7 | Dec 1 – 7 | Dec 1: SRS v1.6<br>Dec 2 – 3: reminder status, QR join, live board, burndown chart, activity feed, dark mode, CSV export<br>Dec 4: SRS v1.7<br>Dec 5: a form sent once, the members page with undo, due dates in words, two moves at once<br>Dec 6: SRS v1.8<br>Dec 6 – 7: Sprint 4 retrospective, demo script | Done |
-| 5 (final days) | Dec 8 – 13 | Dec 8 – | Dec 8: demo script, one role per member for Sprint 5, project documentation<br>Dec 10 – 11: final run of TC-01 to TC-42 on the live site, 42 of 42 passed (#107, #108)<br>Dec 11: known limitations in the README and the documentation<br>Still to do: timed usability test, diagram recheck, rehearsals; code freeze on Dec 13 | In progress |
+| 5 (final days) | Dec 8 – 13 | Dec 8 – | Dec 8: demo script, one role per member for Sprint 5, project documentation<br>Dec 10 – 11: final run of TC-01 to TC-42 on the live site, 42 of 42 passed (#107, #108)<br>Dec 11: known limitations in the README and the documentation (#109); all diagrams checked against the app and the database, all match (#110); timed usability test NFR-08 passed (#111); final slides as PDF in `docs/` (#112)<br>Still to do: acceptance check of the 21 user stories, rehearsals; code freeze and smoke test on Dec 13 | In progress |
 | Presentation | Dec 14 | | Final presentation and demo | Planned |
 
 Sprint reviews and retrospectives: [`docs/sprint-reviews.md`](docs/sprint-reviews.md).

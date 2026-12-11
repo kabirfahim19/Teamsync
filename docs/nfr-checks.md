@@ -4,7 +4,7 @@ Checked on Nov 20, 2026 (Sprint 3) against SRS v1.4, issue #44.
 
 Rechecked on Dec 4, 2026 for the pages added in Sprint 4, against SRS v1.7: see [Sprint 4 recheck](#sprint-4-recheck-dec-4-2026). All 7 checks pass. Rechecked again on Dec 7 for the members page, undo and the due date check: see [Final recheck](#final-recheck-dec-7-2026) at the end.
 
-**Result: 14 of 16 pass, 1 passes in part, 1 is not checked yet.** One problem was found and fixed: the Delete buttons under comments were 32 px tall instead of at least 40 px (NFR-09). The open items need people or other computers; they are listed at the end with an owner.
+**Result: 15 of 16 pass and 1 passes in part (NFR-08 passed on Dec 11).** One problem was found and fixed: the Delete buttons under comments were 32 px tall instead of at least 40 px (NFR-09). The open items need people or other computers; they are listed at the end with an owner.
 
 How: the browser checks ran with a Playwright script against a test copy of the app (PHP's built-in server with SQLite, the demo data, and one extra project with 100 tasks), plus a review of the code, the database schema and the GitHub history. Lighthouse ran on the live site.
 
@@ -31,7 +31,6 @@ How: the browser checks ran with a Playwright script against a test copy of the 
 
 | NFR | What to do | Who |
 |---|---|---|
-| NFR-08 | Ask 3 classmates who have never seen Teamsync to sign up on the live site, join with an invite code and move a task, without help. Time each one; 3 minutes or less passes | Hossain Md Fahim Al (QA Lead in Sprint 5), with #14 |
 | NFR-13 | Set Teamsync up from the README on a Windows laptop with XAMPP | A team member with a Windows laptop |
 
 ## Sprint 4 recheck (Dec 4, 2026)

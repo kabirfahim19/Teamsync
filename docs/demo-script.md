@@ -1,6 +1,6 @@
 # Teamsync – Demo script for the final presentation (Dec 14, 2026)
 
-The talk is 10 minutes. The live demo takes 3 of them, on slide 12 of the slides. We show **our own team's board on the live site**: one real task, Hossain's slides card, goes from hand-in to Done, and every role appears once. Kabir presents the demo; Hossain hands in his work from his phone.
+The talk is 10 minutes. The live demo takes 3 of them, on slide 15 of the slides. We show **our own team's board on the live site**: one real task, Hossain's slides card, goes from hand-in to Done, and every role appears once. Kabir presents the demo; Hossain hands in his work from his phone.
 
 ## Before the presentation
 
@@ -32,7 +32,7 @@ Our real board keeps a history of every move, so we rehearse on a copy and keep 
 - A fourth tab on the laptop has `http://localhost/Teamsync` open (the backup).
 - Zoom window A to 125 % so the back row can read the cards.
 
-## The demo (3 minutes, slide 12)
+## The demo (3 minutes, slide 15)
 
 | Time | Who | Do | Say (short) |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ Our real board keeps a history of every move, so we rehearse on a copy and keep 
 | 1:05 | Kabir | Open the link on the card, then click **Approve →** | "Only the leader can approve. Now it is Done, and the progress bar goes up." |
 | 1:40 | Kabir | Click the member count → **Remove** Miraj → confirm → **Undo** | "If the leader makes a mistake, Undo brings him back with all his tasks." |
 | 2:20 | Kabir | Window C: **All teams** | "The professor sees every team, but cannot change anything." |
-| 2:45 | Kabir | Back to the slides; point at the QR code on slide 12 | "You can try it on your phone: teamsync-du.fwh.is." |
+| 2:45 | Kabir | Back to the slides; point at the QR code on slide 15 | "You can try it on your phone: teamsync-du.fwh.is." |
 
 ## If something goes wrong
 
